@@ -1,0 +1,25 @@
+{
+  "executed_at_utc": "2026-07-21T10:47:09.390592+00:00",
+  "valid": false,
+  "sample_xml": "intel\\samples\\xml\\42054072200000000000000000000000000126078073261337.xml",
+  "sample_sha256": "5092a047f74388b48d25f78a2cbd8f592aae8cdf47f149e5212061942e9b1bac",
+  "xsd": "intel\\official\\xsd\\v1.01\\Schemas\\1.01\\DPS_v1.01.xsd",
+  "xsd_sha256": "fe45e5250a48e519aba89fc6a472863b8e602ed957778fb64692804933a00d0c",
+  "nfse_root": "NFSe",
+  "dps_root": "DPS",
+  "dps_version": "1.01",
+  "environment": "2",
+  "series": "70000",
+  "dps_number": "1",
+  "competence_date": "2026-07-20",
+  "errors": [
+    {
+      "line": 1,
+      "column": 0,
+      "domain": "SCHEMASV",
+      "type": "SCHEMAV_CVC_PATTERN_VALID",
+      "level": "ERROR",
+      "message": "Element '{http://www.sped.fazenda.gov.br/nfse}serie': [facet 'pattern'] The value '70000' is not accepted by the pattern '^0{0,4}\\d{1,5}$'."
+    }
+  ]
+}
