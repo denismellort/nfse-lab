@@ -1,4 +1,24 @@
 
+## Etapa 1 do MVP concluída — fundação Django
+
+- Etapa 1 (esqueleto + modelos + migrações + testes de domínio) concluída.
+- Stack: Django 5.2.16 e SQLite (dev local no Windows), monólito modular.
+- Modelos criados:
+  - `accounts.User` (customizado desde a primeira migração, com papel
+    ACCOUNTANT/CLIENT);
+  - `companies.Company` (CNPJ como texto livre, sem validação fiscal) e
+    `companies.ClientProfile` (vínculo usuário-empresa);
+  - `presets.Preset` (valores padrão + flags de campos editáveis pelo cliente);
+  - `service_requests.EmissionRequest` e `service_requests.ReviewEvent`.
+- Máquina de estados da solicitação criada em `apps/service_requests/domain.py`
+  (RASCUNHO → AGUARDANDO_REVISAO → APROVADA/DEVOLVIDA) e orquestrada em
+  `services.py`, fora das views.
+- Migrações iniciais criadas e versionadas (uma por app); `migrate` aplicado.
+- 9 testes de domínio aprovados (`python manage.py test`).
+- Ainda não há telas: apenas o Django Admin básico está registrado.
+- Próxima etapa recomendada: autenticação (login por papel) e refinamento do
+  Admin do contador.
+
 ## Validação estrutural da DPS
 
 - Resultado: NÃO VALIDADA contra o DPS_v1.01.xsd

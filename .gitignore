@@ -3,6 +3,10 @@ __pycache__/
 *.py[cod]
 .env
 .env.*
+
+# Artefatos da aplicação Django (migrações NÃO entram aqui: são versionadas)
+db.sqlite3
+staticfiles/
 *.pfx
 *.p12
 *.pem
