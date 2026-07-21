@@ -7,3 +7,21 @@
 - Quantidade de erros: 1
 - Relatório: docs/validation/DPS_SAMPLE_VALIDATION.md
 - Resultado estruturado: docs/validation/dps-sample-validation.json
+
+## Conclusão da investigação da série da DPS
+
+A DPS de homologação falhou no XSD oficial apenas no pattern da série
+`70000`.
+
+Foi executado um teste diagnóstico com uma cópia derivada do schema,
+removendo exclusivamente as âncoras `^` e `$` do pattern.
+
+Resultado:
+
+- DPS validada;
+- nenhum outro erro estrutural;
+- XSD oficial mantido intacto;
+- decisão registrada no ADR 0001.
+
+A integração deverá manter validação oficial e validação diagnóstica
+como verificações separadas.
