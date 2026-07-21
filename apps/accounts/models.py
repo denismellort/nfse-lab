@@ -13,6 +13,8 @@ class AccountUserManager(UserManager):
 
     def create_superuser(self, username, email=None, password=None, **extra_fields):
         extra_fields.setdefault("role", self.model.Role.ACCOUNTANT)
+        if extra_fields.get("role") != self.model.Role.ACCOUNTANT:
+            raise ValueError("Superuser deve ter role=ACCOUNTANT.")
         return super().create_superuser(username, email, password, **extra_fields)
 
 

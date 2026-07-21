@@ -21,3 +21,12 @@ class SuperuserRoleTests(TestCase):
             password="senha-segura-123",
         )
         self.assertEqual(user.role, User.Role.CLIENT)
+
+    def test_create_superuser_rejects_non_accountant_role(self):
+        with self.assertRaises(ValueError):
+            User.objects.create_superuser(
+                username="contador.impostor",
+                email="contador.impostor@example.invalid",
+                password="senha-segura-123",
+                role=User.Role.CLIENT,
+            )
