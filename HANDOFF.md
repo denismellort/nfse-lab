@@ -56,6 +56,62 @@ Branch: `feat/mvp-request-review-flow`, criada a partir de
 - **Sem mudança de domínio, modelo ou migração nesta entrega.**
 - **Próximo passo:** Pacote B — jornada de solicitação do cliente.
 
+## Pacote B — jornada de solicitação do cliente (Subetapa 3, concluída)
+
+Branch: `feat/mvp-request-review-flow`.
+
+- **Modelo endurecido:** `EmissionRequest` ganhou `company` (FK própria e estável para
+  `Company`, `PROTECT`, definida só pelo servidor a partir de `preset.company` na criação —
+  nunca vem de formulário, nunca é reescrita) e snapshot completo do preset na criação
+  (`preset_name`, `service_description`, `allow_edit_valor_snapshot`,
+  `allow_edit_complemento_snapshot`). A antiga `@property company` (derivada em tempo real de
+  `preset.company`) foi removida.
+- **Migração `service_requests.0002_company_and_preset_snapshot`** (única, 3 passos no mesmo
+  arquivo: `AddField` nulo → `RunPython` de backfill a partir do preset de cada linha →
+  `AlterField` para obrigatório sem default). Teste dedicado com `MigrationExecutor` cobre o
+  backfill e o estado final.
+- **Domínio e serviços:** `domain.py` ganhou `EDITABLE_STATUSES`, `can_edit()`,
+  `InactivePreset` e `InactiveCompany`. `services.py` ganhou `create_and_submit()` (cria e
+  envia numa única transação, grava `company` e o snapshot, impõe valor/complemento
+  bloqueados) e `update_and_resubmit()` (corrige e reenvia usando as flags **snapshot**, não as
+  atuais do preset). `apply_transition` agora limpa `review_note` ao reenviar, preservando o
+  motivo anterior no `ReviewEvent` RETURNED. Defesa em profundidade: os dois serviços rejeitam
+  preset/empresa inativos mesmo chamados diretamente, sem depender do filtro das views.
+- **Admin:** `EmissionRequestAdmin` agora é efetivamente somente leitura
+  (`has_add/change/delete_permission=False`, todos os campos readonly, visualização normal
+  preservada). `PresetAdmin.company` fica somente leitura após a criação do preset.
+- **Fluxo do cliente:** `apps/service_requests/{forms,views_client,urls_client}.py` novos;
+  `ClientCompanyMixin` extraído em `apps/accounts/access.py` (reutiliza
+  `RoleRequiredMixin.check_role`, resolve a empresa e trata cliente sem `ClientProfile`).
+  Rotas: `client_home`, `client_request_list`, `client_preset_choice`,
+  `client_request_create`, `client_request_detail`, `client_request_fix`. `ClientHomeView`
+  migrou de `apps/accounts/views.py` para `views_client.py` (nome de rota inalterado) e ganhou
+  as 5 solicitações mais recentes.
+- **Templates novos:** `templates/service_requests/client_{request_list,preset_choice,
+  request_create,request_detail,request_fix}.html`; `templates/accounts/client_home.html`
+  atualizado. Nav do cliente ganhou "Minhas solicitações".
+- **Adendo visual:** token `--focus-inverse` (branco) aplicado só ao foco de links/botões do
+  header verde, mantendo o foco verde no restante da página.
+- **Correção durante a validação Chrome:** o widget de `competencia` não pré-carregava o valor
+  ao corrigir uma solicitação DEVOLVIDA porque o Django formata a data em pt-BR (`d/m/Y`),
+  incompatível com o `value` exigido por `input type="date"` (ISO). Corrigido fixando
+  `format="%Y-%m-%d"` no widget em `forms.py`.
+- **Testes:** 135 testes locais aprovados (80 preexistentes + 55 novos: migração 0002,
+  isolamento por empresa, adulteração de POST, estados/snapshot, estabilidade da FK `company`
+  sob edição/movimentação do preset, empresa inativa, Admin somente leitura, defesa em
+  profundidade dos serviços, CSRF real nos dois endpoints mutáveis do cliente). `check`,
+  `makemigrations --check` (sem mudanças), `migrate` e `pip check` ok.
+- **Validação Chrome DevTools MCP concluída** (desktop e 375px): login cliente, home com
+  recentes e CTA, escolha de preset, valor bloqueado como texto estático, erros de formulário
+  (tomador vazio, valor 0), envio válido, lista, detalhe com faixa e histórico, solicitação de
+  outra empresa por URL → 404, preset de outra empresa por URL → 404, correção de DEVOLVIDA com
+  `review_note` limpo e motivo preservado no histórico, empresa inativa (lista/detalhe visíveis,
+  criação e correção bloqueadas), foco branco visível no header por teclado, Admin somente
+  inspeção (Preset.company readonly após criação) — sem erros de console nem de rede.
+- **Sem alteração na interface do contador; Pacote C não iniciado.**
+- **Próximo passo:** Pacote C — jornada de revisão do contador (fila, detalhe, aprovar/devolver
+  fora do Django Admin).
+
 ## Validação estrutural da DPS
 
 - Resultado: NÃO VALIDADA contra o DPS_v1.01.xsd

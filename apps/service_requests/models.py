@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 
+from apps.companies.models import Company
 from apps.presets.models import Preset
 from apps.service_requests.domain import Action, Status
 
@@ -9,14 +10,27 @@ class EmissionRequest(models.Model):
     """Solicitação de emissão criada pelo cliente a partir de um preset.
 
     Não é documento fiscal no MVP: qualquer prévia é marcada como sem valor
-    fiscal na interface. A empresa da solicitação é sempre derivada de
-    ``preset.company`` — não existe um campo de empresa independente, para
-    evitar que a solicitação aponte para uma empresa diferente da do preset
-    escolhido.
+    fiscal na interface. ``company`` é uma FK própria e estável, definida
+    exclusivamente pelo servidor no momento da criação (``preset.company``
+    naquele instante) — nunca vem de formulário e nunca é reescrita depois,
+    para que mover ou editar o preset não altere a empresa de solicitações já
+    criadas. ``preset_name``, ``service_description`` e as duas flags de
+    editabilidade são um snapshot do preset no momento da criação, pelo mesmo
+    motivo: editar o preset depois não deve reinterpretar solicitações
+    antigas.
     """
 
+    company = models.ForeignKey(
+        Company, on_delete=models.PROTECT, related_name="emission_requests"
+    )
     preset = models.ForeignKey(
         Preset, on_delete=models.PROTECT, related_name="requests"
+    )
+    preset_name = models.CharField("nome do preset", max_length=200)
+    service_description = models.TextField("descrição do serviço")
+    allow_edit_valor_snapshot = models.BooleanField("permitia editar valor")
+    allow_edit_complemento_snapshot = models.BooleanField(
+        "permitia editar complemento"
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -40,10 +54,6 @@ class EmissionRequest(models.Model):
         verbose_name = "solicitação de emissão"
         verbose_name_plural = "solicitações de emissão"
         ordering = ["-created_at"]
-
-    @property
-    def company(self):
-        return self.preset.company
 
     def __str__(self) -> str:
         return f"Solicitação #{self.pk} — {self.get_status_display()}"

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Minhas solicitações — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card wide">
+  <h1>Minhas solicitações</h1>
+  <p><a class="btn-primary" href="{% url 'client_preset_choice' %}">Nova solicitação</a></p>
+
+  {% if requests %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Preset</th>
+            <th>Tomador</th>
+            <th>Valor</th>
+            <th>Competência</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emission_request in requests %}
+          <tr>
+            <td data-label="Nº">
+              <a class="data" href="{% url 'client_request_detail' emission_request.pk %}">#{{ emission_request.pk }}</a>
+            </td>
+            <td data-label="Preset">{{ emission_request.preset_name }}</td>
+            <td data-label="Tomador">{{ emission_request.tomador }}</td>
+            <td data-label="Valor" class="data">R$ {{ emission_request.valor }}</td>
+            <td data-label="Competência" class="data">{{ emission_request.competencia|date:"d/m/Y" }}</td>
+            <td data-label="Status">
+              {% include "includes/status_badge.html" with status=emission_request.status label=emission_request.get_status_display %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  {% else %}
+    <p class="empty-state">Nenhuma solicitação encontrada.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Corrigir solicitação #{{ emission_request.pk }} — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card wide">
+  <h1>Corrigir solicitação <span class="data">#{{ emission_request.pk }}</span></h1>
+  {% if emission_request.review_note %}
+    <div class="form-errors" role="alert">
+      <strong>Motivo da devolução:</strong> {{ emission_request.review_note }}
+    </div>
+  {% endif %}
+
+  {% if form.non_field_errors %}
+    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/form_field.html" with field=form.tomador %}
+    {% include "includes/form_field.html" with field=form.competencia %}
+    {% if form.valor %}
+      {% include "includes/form_field.html" with field=form.valor %}
+    {% else %}
+      <div class="field">
+        <label>Valor</label>
+        <p class="field-static data">R$ {{ emission_request.valor }}</p>
+      </div>
+    {% endif %}
+    {% if form.complemento %}
+      {% include "includes/form_field.html" with field=form.complemento %}
+    {% endif %}
+    <button type="submit" class="btn-primary">Reenviar para revisão</button>
+  </form>
+</section>
+{% endblock %}

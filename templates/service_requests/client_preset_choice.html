@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Nova solicitação — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card wide">
+  <h1>Nova solicitação</h1>
+  <p class="hint">Escolha um preset para continuar.</p>
+
+  {% if presets %}
+    <ul class="item-list">
+      {% for preset in presets %}
+      <li>
+        <strong>{{ preset.name }}</strong>
+        <p class="hint">{{ preset.service_description|truncatewords:20 }}</p>
+        {% if not preset.allow_edit_valor %}
+          <p>Valor: <span class="data">R$ {{ preset.default_valor }}</span></p>
+        {% endif %}
+        <p><a class="btn-primary" href="{% url 'client_request_create' preset.pk %}">Selecionar</a></p>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-state">
+      Nenhum preset disponível para a sua empresa neste momento. Entre em
+      contato com o seu contador para configurar um preset de emissão.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

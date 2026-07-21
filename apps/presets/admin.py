@@ -18,3 +18,11 @@ class PresetAdmin(admin.ModelAdmin):
         ),
         ("Situação", {"fields": ("active",)}),
     )
+
+    def get_readonly_fields(self, request, obj=None):
+        # company só é editável na criação: depois, mover o preset entre
+        # empresas violaria o isolamento das solicitações já criadas a
+        # partir dele.
+        if obj is not None:
+            return ("company",)
+        return ()

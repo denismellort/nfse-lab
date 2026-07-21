@@ -87,8 +87,17 @@ class ServiceTransitionTests(TestCase):
             password="senha-segura-123",
             role=User.Role.ACCOUNTANT,
         )
+        # Criação direta (não via create_and_submit) para isolar o
+        # comportamento de transição a partir de um estado específico —
+        # company e os 4 snapshots são informados explicitamente porque a
+        # migração 0002 os tornou obrigatórios (ver AGENTS.md/§21.1 do plano).
         self.request = EmissionRequest.objects.create(
+            company=self.company,
             preset=self.preset,
+            preset_name=self.preset.name,
+            service_description=self.preset.service_description,
+            allow_edit_valor_snapshot=self.preset.allow_edit_valor,
+            allow_edit_complemento_snapshot=self.preset.allow_edit_complemento,
             created_by=self.client_user,
             tomador="Tomador Exemplo",
             valor="100.00",
@@ -131,5 +140,18 @@ class ServiceTransitionTests(TestCase):
         self.assertEqual(event.actor, self.accountant)
         self.assertEqual(event.note, "Falta detalhar o serviço prestado.")
 
-    def test_request_company_is_derived_from_preset(self):
+    def test_request_company_matches_preset_company_at_creation(self):
         self.assertEqual(self.request.company, self.company)
+
+    def test_resubmit_after_return_clears_review_note_but_keeps_it_in_event(self):
+        services.submit(self.request, self.client_user)
+        services.return_for_fix(self.request, self.accountant, "Falta complemento.")
+        services.submit(self.request, self.client_user)
+
+        self.request.refresh_from_db()
+        self.assertEqual(self.request.status, Status.AGUARDANDO_REVISAO)
+        self.assertEqual(self.request.review_note, "")
+        returned_event = ReviewEvent.objects.get(
+            request=self.request, action=Action.RETURNED
+        )
+        self.assertEqual(returned_event.note, "Falta complemento.")

@@ -10,6 +10,7 @@
   --action-hover: #0f3f22;
   --alert: #9a3412;
   --focus: #14532d;
+  --focus-inverse: #ffffff;
 
   --status-rascunho-fg: #4b4f47;
   --status-rascunho-bg: #eceee9;
@@ -63,6 +64,11 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+.site-header a:focus-visible,
+.site-header button:focus-visible {
+  outline-color: var(--focus-inverse);
 }
 
 .content { padding: 1.5rem 1rem; }
@@ -124,6 +130,11 @@ textarea:focus-visible {
 
 .company-name { font-size: 1.25rem; font-weight: 600; margin: 0.25rem 0; }
 .company-cnpj, .hint, .muted { color: var(--muted); }
+
+/* Listas de definição (detalhe de solicitação) */
+dl { margin: 1rem 0; }
+dl dt { font-weight: 600; color: var(--muted); margin-top: 0.6rem; }
+dl dd { margin: 0.15rem 0 0; }
 
 /* Dados: valores, datas, CNPJ, números de solicitação */
 .data { font-family: var(--font-data); }

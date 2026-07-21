@@ -3,11 +3,45 @@
 {% block title %}Início — Portal NFS-e{% endblock %}
 
 {% block content %}
-<section class="card">
+<section class="card wide">
   <h1>Olá, {{ user.get_username }}</h1>
   <p>Você está vinculado à empresa:</p>
   <p class="company-name">{{ company.name }}</p>
-  {% if company.cnpj %}<p class="company-cnpj">CNPJ: {{ company.cnpj }}</p>{% endif %}
-  <p class="hint">Em breve você poderá criar solicitações de emissão por aqui.</p>
+  {% if company.cnpj %}<p class="company-cnpj data">CNPJ: {{ company.cnpj }}</p>{% endif %}
+
+  <p><a class="btn-primary" href="{% url 'client_preset_choice' %}">Nova solicitação</a></p>
+
+  <h2>Solicitações recentes</h2>
+  {% if recent_requests %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Preset</th>
+            <th>Status</th>
+            <th>Atualizado em</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emission_request in recent_requests %}
+          <tr>
+            <td data-label="Nº">
+              <a class="data" href="{% url 'client_request_detail' emission_request.pk %}">#{{ emission_request.pk }}</a>
+            </td>
+            <td data-label="Preset">{{ emission_request.preset_name }}</td>
+            <td data-label="Status">
+              {% include "includes/status_badge.html" with status=emission_request.status label=emission_request.get_status_display %}
+            </td>
+            <td data-label="Atualizado em"><span class="data">{{ emission_request.updated_at|date:"d/m/Y H:i" }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint"><a href="{% url 'client_request_list' %}">Ver todas</a></p>
+  {% else %}
+    <p class="empty-state">Nenhuma solicitação ainda. Comece em "Nova solicitação".</p>
+  {% endif %}
 </section>
 {% endblock %}

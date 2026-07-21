@@ -13,6 +13,7 @@
       <nav class="site-nav" aria-label="Navegação principal">
         {% if nav_is_client %}
           <a href="{% url 'client_home' %}">Início</a>
+          <a href="{% url 'client_request_list' %}">Minhas solicitações</a>
         {% elif nav_can_backoffice %}
           <a href="{% url 'admin:index' %}">Admin</a>
         {% endif %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Nova solicitação — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card wide">
+  <h1>Nova solicitação — {{ preset.name }}</h1>
+  <p class="hint">{{ preset.service_description }}</p>
+
+  {% if form.non_field_errors %}
+    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/form_field.html" with field=form.tomador %}
+    {% include "includes/form_field.html" with field=form.competencia %}
+    {% if form.valor %}
+      {% include "includes/form_field.html" with field=form.valor %}
+    {% else %}
+      <div class="field">
+        <label>Valor</label>
+        <p class="field-static data">R$ {{ preset.default_valor }}</p>
+      </div>
+    {% endif %}
+    {% if form.complemento %}
+      {% include "includes/form_field.html" with field=form.complemento %}
+    {% endif %}
+    <button type="submit" class="btn-primary">Enviar solicitação</button>
+  </form>
+</section>
+{% endblock %}

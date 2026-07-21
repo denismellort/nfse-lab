@@ -17,17 +17,24 @@ class ReviewEventInline(admin.TabularInline):
 
 @admin.register(EmissionRequest)
 class EmissionRequestAdmin(admin.ModelAdmin):
-    list_display = ("id", "company_name", "preset", "status", "created_by", "created_at")
-    list_filter = ("status", "preset__company")
-    search_fields = ("tomador", "preset__company__name")
-    # O status só transita via apps.service_requests.services, nunca por edição
-    # direta no Admin.
-    readonly_fields = ("status",)
+    """Somente inspeção: toda mutação de solicitação passa pelos serviços de
+    domínio (criação do cliente, correção do cliente, aprovação/devolução do
+    contador), nunca pelo Admin. Visualização normal é preservada."""
+
+    list_display = ("id", "company", "preset", "status", "created_by", "created_at")
+    list_filter = ("status", "company")
+    search_fields = ("tomador", "company__name")
+    readonly_fields = [field.name for field in EmissionRequest._meta.fields]
     inlines = [ReviewEventInline]
 
-    @admin.display(description="empresa")
-    def company_name(self, obj):
-        return obj.company
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(ReviewEvent)

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitação #{{ emission_request.pk }} — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card wide">
+  {% include "includes/fiscal_disclaimer.html" %}
+
+  <h1>Solicitação <span class="data">#{{ emission_request.pk }}</span></h1>
+  <p>{% include "includes/status_badge.html" with status=emission_request.status label=emission_request.get_status_display %}</p>
+
+  {% if emission_request.review_note %}
+    <div class="form-errors" role="alert">
+      <strong>Motivo da devolução:</strong> {{ emission_request.review_note }}
+    </div>
+  {% endif %}
+
+  <dl>
+    <dt>Empresa</dt><dd>{{ emission_request.company.name }}</dd>
+    <dt>Preset</dt><dd>{{ emission_request.preset_name }}</dd>
+    <dt>Descrição do serviço</dt><dd>{{ emission_request.service_description }}</dd>
+    <dt>Tomador</dt><dd>{{ emission_request.tomador }}</dd>
+    <dt>Valor</dt><dd class="data">R$ {{ emission_request.valor }}</dd>
+    <dt>Competência</dt><dd class="data">{{ emission_request.competencia|date:"d/m/Y" }}</dd>
+    {% if emission_request.complemento %}
+      <dt>Complemento</dt><dd>{{ emission_request.complemento }}</dd>
+    {% endif %}
+  </dl>
+
+  {% if emission_request.status == "DEVOLVIDA" %}
+    {% if emission_request.company.active %}
+      <p><a class="btn-primary" href="{% url 'client_request_fix' emission_request.pk %}">Corrigir e reenviar</a></p>
+    {% else %}
+      <p class="notice">
+        Esta empresa está inativa: não é possível corrigir ou reenviar esta
+        solicitação.
+      </p>
+    {% endif %}
+  {% endif %}
+
+  <h2>Histórico</h2>
+  {% include "includes/history.html" %}
+</section>
+{% endblock %}

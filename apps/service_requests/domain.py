@@ -37,6 +37,9 @@ TRANSITIONS: dict[tuple[str, str], str] = {
     (Status.AGUARDANDO_REVISAO, Action.RETURNED): Status.DEVOLVIDA,
 }
 
+# Estados em que o cliente ainda pode editar os dados da solicitação.
+EDITABLE_STATUSES = {Status.RASCUNHO, Status.DEVOLVIDA}
+
 
 class InvalidTransition(Exception):
     """Levantada quando uma ação não é permitida a partir do estado atual."""
@@ -44,6 +47,19 @@ class InvalidTransition(Exception):
 
 class MissingReviewNote(Exception):
     """Levantada quando a devolução não informa um motivo real."""
+
+
+class InactivePreset(Exception):
+    """Levantada ao tentar criar uma solicitação a partir de preset inativo."""
+
+
+class InactiveCompany(Exception):
+    """Levantada ao criar ou corrigir uma solicitação de empresa inativa."""
+
+
+def can_edit(status: str) -> bool:
+    """Indica se uma solicitação em ``status`` ainda pode ser editada."""
+    return Status(status) in EDITABLE_STATUSES
 
 
 def can_transition(current: str, action: str) -> bool:
