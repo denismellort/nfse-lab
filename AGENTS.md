@@ -40,6 +40,8 @@ substituição ou sincronização externa sem uma decisão explícita.
 - Não inventar regras fiscais.
 - Não alterar XSDs oficiais.
 - Não versionar senhas, certificados, cookies, tokens ou dados pessoais.
+- Exemplos versionados devem usar nomes fictícios, documentos zerados e
+  domínios `example.invalid`.
 - Antes de criar integração fiscal, pesquisar bibliotecas existentes e
   documentar a decisão build-versus-reuse.
 

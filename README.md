@@ -1,4 +1,4 @@
-﻿# NFS-e Lab
+# NFS-e Lab
 
 Produto experimental para emissão simplificada de NFS-e pelo Sistema Nacional.
 
@@ -28,8 +28,9 @@ configurados pelo contador, alterando apenas dados como:
 
 ## Próximo marco
 
-Criar o inventário dos campos da DPS e gerar em Python uma DPS
-equivalente ao exemplo emitido manualmente.
+Planejar e implementar a primeira vertical slice do MVP funcional sem
+integração fiscal: contador cadastra uma empresa e um preset; cliente cria uma
+solicitação; contador revisa e aprova ou devolve.
 
 ## Leitura obrigatória
 

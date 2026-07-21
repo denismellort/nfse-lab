@@ -1,4 +1,4 @@
-﻿# NFS-e Lab
+# NFS-e Lab
 
 Laboratório para estudar e implementar integração com o Sistema Nacional
 da Nota Fiscal de Serviço eletrônica.
@@ -22,7 +22,10 @@ da Nota Fiscal de Serviço eletrônica.
 - Anexos oficiais baixados
 - Certificado A1 ainda pendente
 
-## Próximo objetivo técnico
+## Prioridade atual
 
-Gerar em Python uma DPS equivalente à DPS emitida manualmente,
-validá-la contra os XSDs oficiais e preparar o adaptador da API.
+Construir e validar o MVP funcional sem integração fiscal descrito em
+`docs/product/PRODUCT_VISION.md`.
+
+A pesquisa de DPS, XSD e API permanece preservada como base para uma etapa
+posterior. Ela não deve direcionar a primeira implementação do portal.

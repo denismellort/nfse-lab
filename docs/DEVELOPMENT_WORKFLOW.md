@@ -36,7 +36,7 @@ Atualize `HANDOFF.md` com:
 Depois:
 
 ```powershell
-git add .
+git add -p
 git diff --cached
 git commit -m "tipo: descrição objetiva"
 git push

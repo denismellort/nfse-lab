@@ -1,4 +1,4 @@
-﻿
+
 ## Validação estrutural da DPS
 
 - Resultado: NÃO VALIDADA contra o DPS_v1.01.xsd
@@ -37,3 +37,23 @@ como verificações separadas.
 - Dependências Python registradas em requirements-dev.txt.
 - Processo de sincronização e recuperação documentado em docs/operations/GITHUB_AND_RECOVERY.md.
 - Arquivos sensíveis continuam excluídos pelo .gitignore.
+
+## Prioridade de produto
+
+A prioridade atual é o MVP funcional sem integração fiscal:
+
+- contador cadastra empresas e presets;
+- cliente cria solicitação com poucos campos editáveis;
+- contador revisa, aprova ou devolve;
+- ambos consultam histórico;
+- qualquer prévia é identificada como sem valor fiscal.
+
+A geração de DPS e a integração oficial foram preservadas como pesquisa para
+uma etapa posterior e não devem desviar a primeira implementação.
+
+## Higienização do repositório
+
+Dados pessoais usados no inventário e em referências ao XML de homologação
+foram substituídos por exemplos fictícios em todo o histórico Git.
+
+Os arquivos reais permanecem somente nas pastas locais ignoradas.
