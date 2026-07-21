@@ -14,6 +14,18 @@ da Nota Fiscal de Serviço eletrônica.
 
 ## Estado atual
 
+Implementação do MVP (sem integração fiscal):
+
+- Subetapa interna 1 — fundação concluída (modelos, máquina de estados, serviços).
+- Subetapa interna 2 — autenticação, controle de acesso e backoffice concluídos.
+- Política atual do backoffice: acesso somente para superusuário com papel de
+  contador (ACCOUNTANT).
+- 72 testes locais aprovados.
+- Nenhuma integração fiscal implementada.
+- Próxima prioridade: jornada de solicitação do cliente.
+
+Base de pesquisa fiscal (preservada, não direciona o MVP):
+
 - Emissão manual concluída em Produção Restrita
 - XML e DANFSe de homologação armazenados localmente
 - HARs de produção e Produção Restrita armazenados localmente

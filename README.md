@@ -18,19 +18,27 @@ configurados pelo contador, alterando apenas dados como:
 
 ## Estado atual
 
-- Empresa piloto cadastrada em Florianópolis.
-- Emissão manual concluída no ambiente de Produção Restrita.
-- XML e DANFSe da emissão guardados localmente.
-- HARs do portal guardados apenas para estudo.
-- Manual oficial, tabelas e XSDs disponíveis em `intel/`.
-- Certificado digital A1 ainda pendente.
-- Integração oficial com a API ainda não iniciada.
+- Stack: Django 5.2.16 e SQLite local.
+- Fundação do MVP concluída (modelos, máquina de estados de domínio, serviços).
+- Login e logout por sessão concluídos, com redirecionamento por papel.
+- Página inicial do cliente concluída.
+- Backoffice do contador concluído (via Django Admin).
+- Backoffice temporariamente restrito a superusuários com papel de contador
+  (ACCOUNTANT); permissões granulares para outros funcionários ficam para
+  depois.
+- 72 testes locais aprovados.
+- Nenhuma integração fiscal implementada.
+
+Base de pesquisa fiscal preservada (não direciona o MVP): emissão manual em
+Produção Restrita, XSDs e manual oficiais em `intel/`, certificado A1 pendente.
 
 ## Próximo marco
 
-Planejar e implementar a primeira vertical slice do MVP funcional sem
-integração fiscal: contador cadastra uma empresa e um preset; cliente cria uma
-solicitação; contador revisa e aprova ou devolve.
+Implementar a jornada de solicitação do cliente: escolher um preset, preencher
+apenas os campos permitidos e criar e enviar uma solicitação de emissão.
+
+A revisão do contador (aprovar ou devolver) é uma subetapa posterior deste
+mesmo MVP.
 
 ## Leitura obrigatória
 
@@ -55,7 +63,7 @@ Um agente novo deve ler, nesta ordem:
 
 ## Repositório remoto e recuperação
 
-O projeto possui um repositório privado no GitHub.
+O projeto possui um repositório remoto no GitHub.
 
 As instruções de sincronização, segurança e recuperação estão em:
 
