@@ -1,0 +1,46 @@
+﻿section,product_field,xml_path,data_type,required_in_scenario,origin,user_editable,example,status,notes
+Identificação,Ambiente,infDPS/tpAmb,integer,Sim,Sistema,Não,2,Confirmado,"1=Produção; 2=Produção Restrita"
+Identificação,Data e hora de emissão,infDPS/dhEmi,datetime,Sim,Sistema,Não,2026-07-20T19:08:35-03:00,Confirmado,"Gerada no momento da emissão"
+Identificação,Versão da aplicação,infDPS/verAplic,string,Sim,Sistema,Não,EmissorWeb_1.6.0.0,Confirmado,"No nosso sistema será preenchida pelo motor"
+Identificação,Série da DPS,infDPS/serie,string,Sim,Sistema,Não,70000,Confirmado,"Precisa de estratégia própria de numeração"
+Identificação,Número da DPS,infDPS/nDPS,integer,Sim,Sistema,Não,1,Confirmado,"Deve ser único dentro da série"
+Identificação,Data de competência,infDPS/dCompet,date,Sim,Usuário,Sim,2026-07-20,Confirmado,"Normalmente a data da prestação do serviço"
+Identificação,Tipo de emitente,infDPS/tpEmit,integer,Sim,Sistema,Não,1,Confirmado,"Emitida pelo prestador"
+Identificação,Município de emissão,infDPS/cLocEmi,IBGE,Sim,Cadastro da empresa,Não,4205407,Confirmado,"Código IBGE de Florianópolis"
+
+Prestador,CNPJ do prestador,infDPS/prest/CNPJ,CNPJ,Sim,Cadastro da empresa,Não,00000000000000,Confirmado,"Somente números"
+Prestador,Telefone do prestador,infDPS/prest/fone,string,Não,Cadastro da empresa,Não,4899173631,Confirmado,"Somente números no XML observado"
+Prestador,E-mail do prestador,infDPS/prest/email,email,Não,Cadastro da empresa,Não,prestador@example.invalid,Confirmado,"Não deve ser digitado a cada emissão"
+Prestador,Opção pelo Simples Nacional,infDPS/prest/regTrib/opSimpNac,integer,Sim,Configuração fiscal,Não,3,Confirmado,"Valor deve ser mapeado pela tabela oficial"
+Prestador,Regime de apuração no Simples,infDPS/prest/regTrib/regApTribSN,integer,Sim,Configuração fiscal,Não,1,Confirmado,"Tributos federais e municipal pelo Simples Nacional"
+Prestador,Regime especial de tributação,infDPS/prest/regTrib/regEspTrib,integer,Sim,Configuração fiscal,Não,0,Confirmado,"0 representou nenhum regime especial"
+
+Tomador,Tipo de documento do tomador,infDPS/toma/(CPF|CNPJ|NIF),enum,Condicional,Usuário,Sim,CPF,Confirmado,"Apenas um identificador deve ser informado"
+Tomador,CPF do tomador,infDPS/toma/CPF,CPF,Condicional,Usuário ou cadastro,Sim,00000000000,Confirmado,"Usado no exemplo de homologação"
+Tomador,CNPJ do tomador,infDPS/toma/CNPJ,CNPJ,Condicional,Usuário ou cadastro,Sim,,Pendente,"Não apareceu no exemplo atual"
+Tomador,Nome do tomador,infDPS/toma/xNome,string,Sim,Usuário ou cadastro,Sim,CLIENTE EXEMPLO,Confirmado,"Pode ser recuperado de cadastro salvo"
+Tomador,Telefone do tomador,infDPS/toma/fone,string,Não,Usuário ou cadastro,Sim,00000000000,Confirmado,"Opcional no fluxo observado"
+Tomador,E-mail do tomador,infDPS/toma/email,email,Não,Usuário ou cadastro,Sim,tomador@example.invalid,Confirmado,"Opcional no fluxo observado"
+Tomador,Endereço do tomador,infDPS/toma/enderNac,object,Condicional,Usuário ou cadastro,Sim,,Pendente,"Não foi informado no primeiro teste"
+
+Serviço,Município da prestação,infDPS/serv/locPrest/cLocPrestacao,IBGE,Sim,Modelo de emissão,Normalmente não,4205407,Confirmado,"Florianópolis"
+Serviço,Código de tributação nacional,infDPS/serv/cServ/cTribNac,string,Sim,Modelo configurado pelo contador,Não,140101,Confirmado,"Serviço de manutenção e conservação"
+Serviço,Código de tributação municipal,infDPS/serv/cServ/cTribMun,string,Condicional,Configuração municipal,Não,,Pendente,"Não apareceu no exemplo"
+Serviço,Descrição do serviço,infDPS/serv/cServ/xDescServ,string,Sim,Modelo mais complemento do usuário,Parcialmente,"TESTE DE HOMOLOGAÇÃO – Serviço de manutenção preventiva em computador.",Confirmado,"Deve haver descrição padrão e complemento controlado"
+Serviço,Código NBS,infDPS/serv/cServ/cNBS,string,Condicional,Modelo configurado pelo contador,Não,,Pendente,"Não informado no exemplo"
+
+Valores,Valor do serviço,infDPS/valores/vServPrest/vServ,decimal,Sim,Usuário,Sim,1.00,Confirmado,"Usar Decimal no Python; nunca float"
+Valores,Desconto incondicionado,infDPS/valores/vDescIncond,decimal,Não,Usuário,Sim,,Pendente,"Não usado no exemplo"
+Valores,Desconto condicionado,infDPS/valores/vDescCond,decimal,Não,Usuário,Sim,,Pendente,"Não usado no exemplo"
+
+Tributação municipal,Tributação do ISSQN,infDPS/valores/trib/tribMun/tribISSQN,integer,Sim,Modelo fiscal,Não,1,Confirmado,"Operação tributável no exemplo"
+Tributação municipal,Retenção do ISSQN,infDPS/valores/trib/tribMun/tpRetISSQN,integer,Sim,Modelo fiscal,Não,1,Confirmado,"Representou ISSQN não retido"
+Tributação municipal,Suspensão da exigibilidade,infDPS/valores/trib/tribMun/exigSusp,integer,Condicional,Modelo fiscal,Não,,Pendente,"Não apareceu no XML de exemplo"
+Tributação municipal,Benefício municipal,infDPS/valores/trib/tribMun/BM,object,Condicional,Modelo fiscal,Não,,Pendente,"Não utilizado no exemplo"
+
+Tributação federal,CST de PIS e COFINS,infDPS/valores/trib/tribFed/piscofins/CST,string,Condicional,Modelo fiscal,Não,00,Confirmado,"Selecionado como nenhum no fluxo de homologação"
+Tributação federal,Retenção de PIS COFINS CSLL,infDPS/valores/trib/tribFed/piscofins/tpRetPisCofins,string,Condicional,Modelo fiscal,Não,,Pendente,"Não apareceu no XML final"
+Tributação federal,IRRF retido,infDPS/valores/trib/tribFed/vRetIRRF,decimal,Não,Modelo fiscal,Não,,Pendente,"Não utilizado no exemplo"
+Tributação federal,Contribuição previdenciária retida,infDPS/valores/trib/tribFed/vRetCP,decimal,Não,Modelo fiscal,Não,,Pendente,"Não utilizada no exemplo"
+
+Totais,Alíquota total aproximada do Simples,infDPS/valores/trib/totTrib/pTotTribSN,decimal,Condicional,Configuração fiscal,Não,6.00,Confirmado,"O percentual precisa ser confirmado no PGDAS-D"
