@@ -1,4 +1,83 @@
 
+## Etapa 2.1 — correções pós-revisão (backoffice restrito a superusuários)
+
+Mesma branch `feat/mvp-auth-admin`, segundo commit. Uma revisão externa da Etapa 2 apontou 5
+problemas; todos foram verificados contra o código e a documentação oficial (Context7/Django 5.2 e
+a fonte de `AutocompleteJsonView`) e confirmados. Sem alteração de schema — nenhuma migração nova.
+
+### Reporte honesto sobre a validação anterior
+
+A validação em navegador da Etapa 2 usou `contador.demo` como **superusuário**, o que mascarou uma
+falha real: um ACCOUNTANT `is_staff` **não superusuário** entrava no índice do Admin (HTTP 200) mas
+não conseguia administrar nada, pois `AdminSite.has_permission` só libera a entrada no site — cada
+modelo continua dependendo de `has_view/add/change/delete_permission`, que só o superusuário tem
+automaticamente. **A pendência "nenhuma bloqueante" reportada ao final da Etapa 2 estava incorreta**
+neste ponto.
+
+### Problemas corrigidos
+
+1. **Backoffice sem permissões reais.** Política adotada: **backoffice restrito a superusuários
+   ACCOUNTANT** (opção simples do MVP; permissões granulares para funcionários não superusuários
+   ficam para uma etapa posterior). Fonte única de verdade:
+   `can_access_backoffice(user) = is_active and is_staff and is_superuser and is_accountant`
+   em `apps/accounts/access.py`, usada pelo `AccountantAdminSite.has_permission` **e** pelo
+   roteamento de login/raiz (não há mais duas regras divergentes).
+2. **Autocomplete de `ClientProfile.user` podia sugerir ACCOUNTANT.** Confirmado na fonte do Django:
+   `AutocompleteJsonView` usa o queryset do ModelAdmin remoto + `limit_choices_to` do campo — ignora
+   o queryset do ModelForm. Corrigido para `autocomplete_fields = ("company",)`; `user` volta a ser
+   um `<select>` normal, filtrado pelo `ClientProfileAdminForm` (só CLIENT).
+3. **ACCOUNTANT sem backoffice caía no login do Admin.** Login e raiz agora usam o mesmo
+   `can_access_backoffice`; ACCOUNTANT sem esse predicado recebe 403 controlado, sem loop.
+4. **Promoção de CLIENT vinculado a ACCOUNTANT deixava `ClientProfile` órfão.**
+   `PortalUserChangeForm.clean()` agora rejeita mudar `role` para ACCOUNTANT quando o usuário já
+   possui `client_profile`.
+5. **Testes de CSRF não exerciam a proteção real.** Adicionado `CsrfProtectionTests` com
+   `Client(enforce_csrf_checks=True)`: login/logout sem token → 403 (sessão permanece intacta no
+   logout); com token válido → funcionam normalmente.
+
+### Estados de usuário válidos (política definitiva)
+
+- **CLIENT**: `is_staff=False` e `is_superuser=False`.
+- **ACCOUNTANT de backoffice**: `is_staff=True` e `is_superuser=True` (superusuário).
+- Criação de usuário pelo Admin (`PortalUserCreationForm`) gera **somente CLIENT comum** — o
+  `save()` força `role/is_staff/is_superuser` para os valores seguros, **inclusive se o POST vier
+  adulterado** com esses campos (testado). Contadores continuam sendo criados por
+  `createsuperuser`. `PortalUserChangeForm` impõe as 4 combinações válidas/invalidas na alteração.
+
+### Arquivos alterados
+
+`apps/accounts/access.py` (`can_access_backoffice`), `portal/admin.py` (gate usa o predicado),
+`apps/accounts/views.py` (login/raiz usam o predicado), `apps/accounts/forms.py`
+(`PortalUserCreationForm` reescrito sobre `AdminUserCreationForm` com `save()` seguro;
+`PortalUserChangeForm` com coerência completa), `apps/accounts/admin.py` (`add_fieldsets` padrão —
+sem papel/permissão na criação), `apps/companies/admin.py` (autocomplete só em `company`),
+`apps/accounts/tests_auth.py` e `tests_admin.py` (testes novos).
+
+### Testes
+
+72 testes no total (60 da Etapa 2 preservados + 12 novos/reescritos), todos aprovados. Novidades:
+ACCOUNTANT não superusuário negado no login e na raiz (sem loop); superusuário ACCOUNTANT
+administra de fato (changelists de `company`/`clientprofile`/`preset`/`user` retornam 200 **e**
+mostram dados reais, não apenas o índice); criação via `admin:accounts_user_add` — normal e com POST
+adulterado — sempre gera CLIENT seguro; as 4 combinações de coerência no `PortalUserChangeForm` +
+bloqueio de promoção com `client_profile`; CSRF real (4 testes). `check` ok; `makemigrations --check`
+sem mudanças; `pip check` ok; `git diff --check` limpo.
+
+### Validação no navegador (revalidação)
+
+Login como ACCOUNTANT não superusuário → página "Acesso negado" (403 controlado, sem 500, sem loop).
+Login como superusuário ACCOUNTANT → changelist de Empresas mostra "Empresa Demonstracao" (dado
+real, prova de administração de fato). Formulário de `ClientProfile`: campo `user` é um `<select>`
+normal listando apenas `cliente.demo`/`cliente.sem.vinculo` (nenhum ACCOUNTANT); campo `company`
+mantém o widget de autocomplete (select2). Console e rede sem erros 500. Servidor encerrado e
+sessão do Chrome devolvida a `about:blank` ao final; nenhum artefato entrou no Git.
+
+### Pendências / próxima etapa
+
+Permissões granulares para ACCOUNTANT não superusuário ficam deliberadamente fora desta etapa
+(risco de elevação de privilégio ao editar permissões de outros usuários; requer desenho
+específico). Próxima etapa recomendada: Etapa 3 — fluxo de solicitação de emissão.
+
 ## Etapa 2 do MVP concluída — autenticação, controle de acesso e backoffice
 
 Branch: `feat/mvp-auth-admin` (a partir de `main` em `6167825`). Sem alteração de

@@ -12,7 +12,7 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import TemplateView
 
-from apps.accounts.access import RoleRequiredMixin
+from apps.accounts.access import RoleRequiredMixin, can_access_backoffice
 from apps.accounts.forms import PortalAuthenticationForm
 from apps.accounts.models import User
 
@@ -31,11 +31,12 @@ class RoleBasedLoginView(LoginView):
 
     def get_default_redirect_url(self):
         user = self.request.user
-        if user.is_accountant:
-            return reverse_lazy("admin:index")
         if user.is_client:
             return reverse_lazy("client_home")
-        # Papel desconhecido/estado incoerente: não concede acesso.
+        if can_access_backoffice(user):
+            return reverse_lazy("admin:index")
+        # ACCOUNTANT sem backoffice, papel desconhecido ou estado incoerente:
+        # não concede acesso (403 controlado, sem loop pelo login do Admin).
         raise PermissionDenied
 
 
@@ -68,15 +69,15 @@ def root_redirect(request):
     """Ponto de entrada: roteia por estado do usuário, sem cadeias.
 
     - anônimo → login;
-    - contador → Admin;
     - cliente → página do cliente;
-    - estado incoerente → 403.
+    - contador superusuário (backoffice) → Admin;
+    - ACCOUNTANT sem backoffice / estado incoerente → 403.
     """
     user = request.user
     if not user.is_authenticated:
         return redirect("login")
-    if user.is_accountant:
-        return redirect("admin:index")
     if user.is_client:
         return redirect("client_home")
+    if can_access_backoffice(user):
+        return redirect("admin:index")
     raise PermissionDenied

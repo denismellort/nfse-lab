@@ -14,6 +14,22 @@ from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 
 
+def can_access_backoffice(user) -> bool:
+    """Fonte única de verdade do acesso ao backoffice (Admin).
+
+    Política do MVP: **somente superusuários ACCOUNTANT** operam o backoffice.
+    Permissões granulares para funcionários não superusuários ficam para uma
+    etapa posterior. Usada pelo gate do ``AccountantAdminSite`` e pelo
+    roteamento de login/raiz, evitando duplicar a regra.
+    """
+    return bool(
+        user.is_active
+        and user.is_staff
+        and user.is_superuser
+        and getattr(user, "is_accountant", False)
+    )
+
+
 class RoleRequiredMixin(AccessMixin):
     """Exige que o usuário esteja autenticado e tenha ``required_role``."""
 

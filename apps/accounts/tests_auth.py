@@ -1,5 +1,5 @@
 """Testes de login, logout, redirecionamento por papel e página do cliente."""
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from apps.accounts.models import User
@@ -16,14 +16,23 @@ def make_client_user(username="cliente", **extra):
     )
 
 
-def make_accountant(username="contador", **extra):
-    extra.setdefault("is_staff", True)
+def make_accountant(username="contador"):
+    """Contador de backoffice = superusuário ACCOUNTANT (política superuser-only)."""
+    return User.objects.create_superuser(
+        username=username,
+        email=f"{username}@example.invalid",
+        password="senha-segura-123",
+    )
+
+
+def make_plain_accountant(username="contador.simples"):
+    """ACCOUNTANT com is_staff mas NÃO superusuário: sem acesso ao backoffice."""
     return User.objects.create_user(
         username=username,
         email=f"{username}@example.invalid",
         password="senha-segura-123",
         role=User.Role.ACCOUNTANT,
-        **extra,
+        is_staff=True,
     )
 
 
@@ -132,6 +141,16 @@ class LoginRedirectByRoleTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
+    def test_non_superuser_accountant_is_denied_on_login(self):
+        # ACCOUNTANT com is_staff mas sem is_superuser não tem backoffice:
+        # 403 controlado, sem loop pelo login do Admin.
+        make_plain_accountant()
+        response = self.client.post(
+            reverse("login"),
+            {"username": "contador.simples", "password": "senha-segura-123"},
+        )
+        self.assertEqual(response.status_code, 403)
+
 
 class NextParameterTests(TestCase):
     def setUp(self):
@@ -198,6 +217,11 @@ class RootRedirectTests(TestCase):
             role="DESCONHECIDO",
         )
         self.client.force_login(user)
+        response = self.client.get(reverse("root"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_non_superuser_accountant_is_denied(self):
+        self.client.force_login(make_plain_accountant())
         response = self.client.get(reverse("root"))
         self.assertEqual(response.status_code, 403)
 
@@ -270,3 +294,61 @@ class ClientHomeTests(TestCase):
         self.assertTemplateUsed(response, "accounts/no_company.html")
         self.assertNotContains(response, "Empresa Exemplo")
         self.assertNotContains(response, "Outra Empresa")
+
+
+class CsrfProtectionTests(TestCase):
+    """Comprova a proteção CSRF de fato, com Client(enforce_csrf_checks=True).
+
+    O TestCase.client padrão desativa as checagens de CSRF para simplificar
+    testes de view; aqui usamos um client separado que as mantém ativas, como
+    a documentação do Django recomenda para validar a proteção real.
+    """
+
+    def setUp(self):
+        self.csrf_client = Client(enforce_csrf_checks=True)
+        self.user = make_client_user()
+
+    def _get_csrf_token(self, url):
+        response = self.csrf_client.get(url)
+        return response.cookies["csrftoken"].value
+
+    def test_login_post_without_token_is_forbidden(self):
+        response = self.csrf_client.post(
+            reverse("login"),
+            {"username": "cliente", "password": "senha-segura-123"},
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_login_post_with_valid_token_succeeds(self):
+        token = self._get_csrf_token(reverse("login"))
+        response = self.csrf_client.post(
+            reverse("login"),
+            {
+                "username": "cliente",
+                "password": "senha-segura-123",
+                "csrfmiddlewaretoken": token,
+            },
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(response.status_code, 302)
+
+    def test_logout_post_without_token_is_forbidden_and_session_persists(self):
+        self.csrf_client.force_login(self.user)
+        response = self.csrf_client.post(reverse("logout"))
+        self.assertEqual(response.status_code, 403)
+        # Sessão intacta: página protegida continua acessível.
+        protected = self.csrf_client.get(reverse("client_home"))
+        self.assertEqual(protected.status_code, 200)
+
+    def test_logout_post_with_valid_token_ends_session(self):
+        self.csrf_client.force_login(self.user)
+        token = self._get_csrf_token(reverse("client_home"))
+        response = self.csrf_client.post(
+            reverse("logout"),
+            {"csrfmiddlewaretoken": token},
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(response.status_code, 302)
+        protected = self.csrf_client.get(reverse("client_home"))
+        self.assertEqual(protected.status_code, 302)
+        self.assertIn(reverse("login"), protected.url)

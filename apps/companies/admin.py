@@ -16,4 +16,7 @@ class ClientProfileAdmin(admin.ModelAdmin):
     form = ClientProfileAdminForm
     list_display = ("user", "company")
     search_fields = ("user__username", "company__name")
-    autocomplete_fields = ("user", "company")
+    # `user` NÃO usa autocomplete: o AutocompleteJsonView ignora o queryset do
+    # ModelForm e usaria o admin remoto (poderia sugerir ACCOUNTANT). O select
+    # normal respeita o queryset filtrado (apenas CLIENT) do ClientProfileAdminForm.
+    autocomplete_fields = ("company",)
