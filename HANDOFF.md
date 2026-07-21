@@ -25,3 +25,15 @@ Resultado:
 
 A integração deverá manter validação oficial e validação diagnóstica
 como verificações separadas.
+
+## GitHub e recuperação
+
+- Repositório privado criado: denismellort/nfse-lab.
+- Branch principal alterada de master para main.
+- Remote origin configurado por HTTPS.
+- Autenticação realizada com GitHub CLI.
+- Commits anteriores reatribuídos ao endereço noreply correto antes do primeiro push.
+- Branch local temporária backup/pre-github-email-rewrite preservada para segurança.
+- Dependências Python registradas em requirements-dev.txt.
+- Processo de sincronização e recuperação documentado em docs/operations/GITHUB_AND_RECOVERY.md.
+- Arquivos sensíveis continuam excluídos pelo .gitignore.

@@ -51,3 +51,11 @@ Um agente novo deve ler, nesta ordem:
 3. Manual da API correspondente à versão do XSD.
 4. Comportamento observado na Produção Restrita.
 5. Bibliotecas comunitárias apenas como referência.
+
+## Repositório remoto e recuperação
+
+O projeto possui um repositório privado no GitHub.
+
+As instruções de sincronização, segurança e recuperação estão em:
+
+- docs/operations/GITHUB_AND_RECOVERY.md
