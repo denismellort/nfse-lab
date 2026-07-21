@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.companies.models import Company
@@ -8,6 +9,10 @@ class Preset(models.Model):
 
     Define valores fixos e quais campos o cliente pode editar. Não contém
     detalhes fiscais (XML/DPS): apenas os dados de negócio do MVP.
+
+    Nesta primeira vertical slice, tomador e competência são sempre
+    informados pelo cliente — por isso não existem flags de editabilidade
+    para esses dois campos.
     """
 
     company = models.ForeignKey(
@@ -26,11 +31,7 @@ class Preset(models.Model):
     )
 
     # Campos que o cliente pode editar ao criar uma solicitação.
-    allow_edit_tomador = models.BooleanField("permite editar tomador", default=True)
     allow_edit_valor = models.BooleanField("permite editar valor", default=True)
-    allow_edit_competencia = models.BooleanField(
-        "permite editar competência", default=True
-    )
     allow_edit_complemento = models.BooleanField(
         "permite editar complemento", default=False
     )
@@ -45,3 +46,14 @@ class Preset(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} ({self.company})"
+
+    def clean(self):
+        super().clean()
+        if not self.allow_edit_valor and self.default_valor is None:
+            raise ValidationError(
+                {
+                    "default_valor": (
+                        "Obrigatório quando o cliente não pode editar o valor."
+                    )
+                }
+            )

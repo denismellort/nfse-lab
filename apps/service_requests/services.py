@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from django.db import transaction
 
-from apps.service_requests.domain import Action, next_status
+from apps.service_requests.domain import Action, MissingReviewNote, next_status
 from apps.service_requests.models import EmissionRequest, ReviewEvent
 
 
@@ -41,5 +41,9 @@ def approve(request: EmissionRequest, actor, note: str = "") -> EmissionRequest:
 
 
 def return_for_fix(request: EmissionRequest, actor, note: str) -> EmissionRequest:
-    """Contador devolve a solicitação para correção, com um motivo."""
+    """Contador devolve a solicitação para correção, com um motivo obrigatório."""
+    if not note or not note.strip():
+        raise MissingReviewNote(
+            "Informe um motivo para devolver a solicitação para correção."
+        )
     return apply_transition(request, Action.RETURNED, actor, note)

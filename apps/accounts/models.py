@@ -1,5 +1,19 @@
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
+
+
+class AccountUserManager(UserManager):
+    """Garante que todo superusuário nasça com o papel de contador.
+
+    ``self.model`` só é resolvido em tempo de execução (após a classe
+    ``User`` estar totalmente definida), então a referência a
+    ``self.model.Role.ACCOUNTANT`` abaixo é segura mesmo declarada antes de
+    ``User``.
+    """
+
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault("role", self.model.Role.ACCOUNTANT)
+        return super().create_superuser(username, email, password, **extra_fields)
 
 
 class User(AbstractUser):
@@ -19,6 +33,8 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.CLIENT,
     )
+
+    objects = AccountUserManager()
 
     @property
     def is_accountant(self) -> bool:

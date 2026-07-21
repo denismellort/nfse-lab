@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.db import models
 
-from apps.companies.models import Company
 from apps.presets.models import Preset
 from apps.service_requests.domain import Action, Status
 
@@ -10,14 +9,14 @@ class EmissionRequest(models.Model):
     """Solicitação de emissão criada pelo cliente a partir de um preset.
 
     Não é documento fiscal no MVP: qualquer prévia é marcada como sem valor
-    fiscal na interface.
+    fiscal na interface. A empresa da solicitação é sempre derivada de
+    ``preset.company`` — não existe um campo de empresa independente, para
+    evitar que a solicitação aponte para uma empresa diferente da do preset
+    escolhido.
     """
 
     preset = models.ForeignKey(
         Preset, on_delete=models.PROTECT, related_name="requests"
-    )
-    company = models.ForeignKey(
-        Company, on_delete=models.PROTECT, related_name="requests"
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -41,6 +40,10 @@ class EmissionRequest(models.Model):
         verbose_name = "solicitação de emissão"
         verbose_name_plural = "solicitações de emissão"
         ordering = ["-created_at"]
+
+    @property
+    def company(self):
+        return self.preset.company
 
     def __str__(self) -> str:
         return f"Solicitação #{self.pk} — {self.get_status_display()}"

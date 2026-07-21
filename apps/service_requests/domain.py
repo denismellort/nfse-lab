@@ -42,6 +42,10 @@ class InvalidTransition(Exception):
     """Levantada quando uma ação não é permitida a partir do estado atual."""
 
 
+class MissingReviewNote(Exception):
+    """Levantada quando a devolução não informa um motivo real."""
+
+
 def can_transition(current: str, action: str) -> bool:
     """Indica se ``action`` é permitida a partir de ``current``."""
     return (Status(current), Action(action)) in TRANSITIONS

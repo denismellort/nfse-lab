@@ -1,17 +1,24 @@
-"""Testes das regras de domínio (máquina de estados das solicitações).
+"""Testes das regras de domínio e de serviço das solicitações de emissão.
 
-Não tocam no banco: exercitam apenas ``domain.py``. Testes das telas e da
-persistência entram em etapas seguintes.
+``DomainTransitionTests`` não toca no banco: exercita apenas ``domain.py``.
+``ServiceTransitionTests`` cobre ``services.py``, incluindo a persistência do
+histórico (``ReviewEvent``). Testes de telas entram em etapas seguintes.
 """
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
+from apps.accounts.models import User
+from apps.companies.models import Company
+from apps.presets.models import Preset
+from apps.service_requests import services
 from apps.service_requests.domain import (
     Action,
     InvalidTransition,
+    MissingReviewNote,
     Status,
     can_transition,
     next_status,
 )
+from apps.service_requests.models import EmissionRequest, ReviewEvent
 
 
 class DomainTransitionTests(SimpleTestCase):
@@ -56,3 +63,73 @@ class DomainTransitionTests(SimpleTestCase):
 
     def test_can_transition_reports_false_for_invalid(self):
         self.assertFalse(can_transition(Status.APROVADA, Action.RETURNED))
+
+
+class ServiceTransitionTests(TestCase):
+    def setUp(self):
+        self.company = Company.objects.create(
+            name="Empresa Exemplo", cnpj="00.000.000/0000-00"
+        )
+        self.preset = Preset.objects.create(
+            company=self.company,
+            name="Serviço padrão",
+            service_description="Descrição fictícia",
+            allow_edit_valor=True,
+        )
+        self.client_user = User.objects.create_user(
+            username="cliente.exemplo",
+            email="cliente.exemplo@example.invalid",
+            password="senha-segura-123",
+        )
+        self.accountant = User.objects.create_user(
+            username="contador.exemplo",
+            email="contador.exemplo@example.invalid",
+            password="senha-segura-123",
+            role=User.Role.ACCOUNTANT,
+        )
+        self.request = EmissionRequest.objects.create(
+            preset=self.preset,
+            created_by=self.client_user,
+            tomador="Tomador Exemplo",
+            valor="100.00",
+            competencia="2026-07-01",
+        )
+
+    def test_submit_creates_review_event_with_action(self):
+        services.submit(self.request, self.client_user)
+
+        self.assertEqual(self.request.status, Status.AGUARDANDO_REVISAO)
+        events = list(ReviewEvent.objects.filter(request=self.request))
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].action, Action.SUBMITTED)
+        self.assertEqual(events[0].actor, self.client_user)
+
+    def test_return_for_fix_rejects_empty_note(self):
+        services.submit(self.request, self.client_user)
+        with self.assertRaises(MissingReviewNote):
+            services.return_for_fix(self.request, self.accountant, "")
+
+    def test_return_for_fix_rejects_whitespace_only_note(self):
+        services.submit(self.request, self.client_user)
+        with self.assertRaises(MissingReviewNote):
+            services.return_for_fix(self.request, self.accountant, "   ")
+
+    def test_return_for_fix_persists_note_and_event(self):
+        services.submit(self.request, self.client_user)
+        services.return_for_fix(
+            self.request, self.accountant, "Falta detalhar o serviço prestado."
+        )
+
+        self.request.refresh_from_db()
+        self.assertEqual(self.request.status, Status.DEVOLVIDA)
+        self.assertEqual(
+            self.request.review_note, "Falta detalhar o serviço prestado."
+        )
+        event = ReviewEvent.objects.get(
+            request=self.request, action=Action.RETURNED
+        )
+        self.assertEqual(event.actor, self.accountant)
+        self.assertEqual(event.note, "Falta detalhar o serviço prestado.")
+
+    def test_request_company_is_derived_from_preset(self):
+        self.assertEqual(self.request.company, self.company)
