@@ -9,12 +9,21 @@
 <body>
   <header class="site-header">
     <a class="brand" href="{% url 'root' %}">Portal NFS-e</a>
+    {% if nav_is_client or nav_can_backoffice %}
+      <nav class="site-nav" aria-label="Navegação principal">
+        {% if nav_is_client %}
+          <a href="{% url 'client_home' %}">Início</a>
+        {% elif nav_can_backoffice %}
+          <a href="{% url 'admin:index' %}">Admin</a>
+        {% endif %}
+      </nav>
+    {% endif %}
     {% if user.is_authenticated %}
       <div class="session">
         <span class="who">{{ user.get_username }}</span>
         <form method="post" action="{% url 'logout' %}" class="logout-form">
           {% csrf_token %}
-          <button type="submit">Sair</button>
+          <button type="submit" class="btn-secondary">Sair</button>
         </form>
       </div>
     {% endif %}

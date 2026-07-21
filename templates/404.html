@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Página não encontrada — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Página não encontrada</h1>
+  <p class="notice">A página que você procura não existe ou foi movida.</p>
+  <p class="hint"><a href="{% url 'root' %}">Voltar ao início</a></p>
+</section>
+{% endblock %}

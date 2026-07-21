@@ -32,6 +32,30 @@ Subetapas internas do MVP (Etapa 1 do roadmap):
 - **Adiado:** permissões granulares para funcionários contadores **não superusuários** (exige
   desenho específico para evitar elevação de privilégio).
 
+## Pacote A — fundação compartilhada de UI (Subetapas 3/4)
+
+Branch: `feat/mvp-request-review-flow`, criada a partir de
+`64a35b2c7514cde5b232cd178191216450ba235e`.
+
+- **Criado:** `apps/accounts/context_processors.py` (flags `nav_is_client` e
+  `nav_can_backoffice`, reutilizando `can_access_backoffice`); registro em
+  `portal/settings.py` (TEMPLATES); `templates/includes/status_badge.html`,
+  `fiscal_disclaimer.html`, `history.html`, `form_field.html`,
+  `pagination.html`; `templates/404.html`; `docs/UI_CONTRACT.md`.
+- **Alterado:** `templates/base.html` (nav por papel, somente rotas
+  existentes: cliente → "Início", backoffice autorizado → "Admin");
+  `static/portal/base.css` (tokens e componentes da direção "Guichê fiscal
+  sóbrio": badges de status, faixa `.fiscal-disclaimer`, tabelas/listas
+  responsivas, formulários, botões, `.data` monospace, paginação, estado
+  vazio).
+- **Direção visual:** "Guichê fiscal sóbrio" (decidida pelo usuário) — ver
+  `docs/UI_CONTRACT.md`.
+- **Testes:** 80 testes locais aprovados (72 preexistentes + 8 novos:
+  context processor por papel, navegação sem link indevido, 404 customizado).
+  `check`, `makemigrations --check` (sem mudanças) e `pip check` ok.
+- **Sem mudança de domínio, modelo ou migração nesta entrega.**
+- **Próximo passo:** Pacote B — jornada de solicitação do cliente.
+
 ## Validação estrutural da DPS
 
 - Resultado: NÃO VALIDADA contra o DPS_v1.01.xsd

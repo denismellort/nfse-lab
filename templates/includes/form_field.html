@@ -1,0 +1,10 @@
+{% comment %}
+Campo de formulário genérico. Variável esperada:
+  field — campo de um BoundField do Django (com label, widget e erros).
+{% endcomment %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</div>

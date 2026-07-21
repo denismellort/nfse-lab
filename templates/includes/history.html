@@ -1,0 +1,18 @@
+{% comment %}
+Histórico cronológico genérico. Variável esperada:
+  events — iterável de itens com os atributos (ou chaves) actor, action,
+           note e timestamp. Itens sem note omitem a linha de motivo.
+{% endcomment %}
+{% if events %}
+<ul class="item-list">
+  {% for event in events %}
+  <li>
+    <strong>{{ event.actor }}</strong> — {{ event.action }}
+    <span class="data">{{ event.timestamp }}</span>
+    {% if event.note %}<p class="hint">{{ event.note }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">Nenhum evento registrado.</p>
+{% endif %}

@@ -1,0 +1,16 @@
+{% comment %}
+Badge de status genérico. Variáveis esperadas:
+  status — código do estado (RASCUNHO, AGUARDANDO_REVISAO, APROVADA, DEVOLVIDA)
+  label  — rótulo textual a exibir (obrigatório: badge nunca é só cor)
+{% endcomment %}
+{% if status == "RASCUNHO" %}
+<span class="badge badge-rascunho">{{ label }}</span>
+{% elif status == "AGUARDANDO_REVISAO" %}
+<span class="badge badge-aguardando">{{ label }}</span>
+{% elif status == "APROVADA" %}
+<span class="badge badge-aprovada">{{ label }}</span>
+{% elif status == "DEVOLVIDA" %}
+<span class="badge badge-devolvida">{{ label }}</span>
+{% else %}
+<span class="badge">{{ label }}</span>
+{% endif %}
