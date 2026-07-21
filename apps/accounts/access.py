@@ -66,6 +66,24 @@ class RoleRequiredMixin(AccessMixin):
         return super().dispatch(request, *args, **kwargs)
 
 
+class BackofficeRequiredMixin(AccessMixin):
+    """Exige acesso ao backoffice, delegando a ``can_access_backoffice``.
+
+    Não duplica a regra de autorização: anônimo é enviado ao login
+    (preservando ``next``); autenticado sem acesso ao backoffice recebe
+    ``PermissionDenied`` (403) — inclusive CLIENT e ACCOUNTANT não
+    superusuário.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        user = request.user
+        if not user.is_authenticated:
+            return self.handle_no_permission()
+        if not can_access_backoffice(user):
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+
 class ClientCompanyMixin(RoleRequiredMixin):
     """Exige papel CLIENT e resolve a empresa vinculada, no servidor.
 

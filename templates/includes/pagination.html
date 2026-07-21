@@ -1,17 +1,21 @@
 {% comment %}
-Paginação genérica. Variável esperada:
-  page_obj — objeto Page do Django (django.core.paginator).
+Paginação genérica. Variáveis esperadas:
+  page_obj    — objeto Page do Django (django.core.paginator).
+  extra_query — opcional: querystring dos filtros atuais (sem "page"),
+                já com "&" no final (ex.: "empresa=3&"), para preservar
+                filtros ao trocar de página. Views sem filtros não
+                precisam informar (o padrão renderiza vazio).
 {% endcomment %}
 {% if page_obj.has_other_pages %}
 <nav class="pagination" aria-label="Paginação">
   {% if page_obj.has_previous %}
-    <a href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+    <a href="?{{ extra_query }}page={{ page_obj.previous_page_number }}">Anterior</a>
   {% endif %}
   <span class="pagination-current">
     Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
   </span>
   {% if page_obj.has_next %}
-    <a href="?page={{ page_obj.next_page_number }}">Próxima</a>
+    <a href="?{{ extra_query }}page={{ page_obj.next_page_number }}">Próxima</a>
   {% endif %}
 </nav>
 {% endif %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load service_request_extras %}
 
 {% block title %}Nova solicitação — Portal NFS-e{% endblock %}
 
@@ -20,7 +21,7 @@
     {% else %}
       <div class="field">
         <label>Valor</label>
-        <p class="field-static data">R$ {{ preset.default_valor }}</p>
+        <p class="field-static data">{{ preset.default_valor|brl }}</p>
       </div>
     {% endif %}
     {% if form.complemento %}

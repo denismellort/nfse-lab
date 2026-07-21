@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load service_request_extras %}
 
 {% block title %}Solicitação #{{ emission_request.pk }} — Portal NFS-e{% endblock %}
 
@@ -20,7 +21,7 @@
     <dt>Preset</dt><dd>{{ emission_request.preset_name }}</dd>
     <dt>Descrição do serviço</dt><dd>{{ emission_request.service_description }}</dd>
     <dt>Tomador</dt><dd>{{ emission_request.tomador }}</dd>
-    <dt>Valor</dt><dd class="data">R$ {{ emission_request.valor }}</dd>
+    <dt>Valor</dt><dd class="data">{{ emission_request.valor|brl }}</dd>
     <dt>Competência</dt><dd class="data">{{ emission_request.competencia|date:"d/m/Y" }}</dd>
     {% if emission_request.complemento %}
       <dt>Complemento</dt><dd>{{ emission_request.complemento }}</dd>

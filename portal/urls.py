@@ -1,7 +1,8 @@
 """Rotas do projeto.
 
-Entrada por papel, login/logout por sessão e a jornada de solicitação do
-cliente (``apps.service_requests.urls_client``). O Admin é servido pelo site
+Entrada por papel, login/logout por sessão, a jornada de solicitação do
+cliente (``apps.service_requests.urls_client``) e a jornada de revisão do
+contador (``apps.service_requests.urls_review``). O Admin é servido pelo site
 restrito ``AccountantAdminSite`` (ver ``portal/apps.py``).
 """
 from django.contrib import admin
@@ -16,5 +17,6 @@ urlpatterns = [
     # LogoutView em Django 5.2 só responde a POST (GET retorna 405).
     path("logout/", LogoutView.as_view(), name="logout"),
     path("", include("apps.service_requests.urls_client")),
+    path("", include("apps.service_requests.urls_review")),
     path("admin/", admin.site.urls),
 ]

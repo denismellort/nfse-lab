@@ -112,6 +112,63 @@ Branch: `feat/mvp-request-review-flow`.
 - **Próximo passo:** Pacote C — jornada de revisão do contador (fila, detalhe, aprovar/devolver
   fora do Django Admin).
 
+## Pacote C — jornada de revisão do contador (Subetapa 4, concluída)
+
+Branch: `feat/mvp-request-review-flow`.
+
+- **Interface própria do contador, fora do Django Admin**, protegida por
+  `apps.accounts.access.BackofficeRequiredMixin` (delega a `can_access_backoffice`, sem duplicar a
+  regra): anônimo → login com `next`; CLIENT e ACCOUNTANT não superusuário → 403.
+- **Rotas** (`apps/service_requests/{views_review,urls_review}.py`, incluídas em `portal/urls.py`):
+  `revisao/` (`review_queue`), `revisao/<pk>/` (`review_detail`), `revisao/<pk>/aprovar/`
+  (`review_approve`, POST-only, GET → 405) e `revisao/<pk>/devolver/` (`review_return`, POST-only,
+  GET → 405). Nomes e caminhos seguem o plano mestre (§§11, 30), que prevalece sobre a nomenclatura
+  alternativa sugerida no prompt da sessão.
+- **Fila**: mostra somente `AGUARDANDO_REVISAO`, ordenada da mais antiga para a mais nova
+  (`select_related("company")`), com filtro por empresa (`?empresa=<id>`, valor não numérico é
+  ignorado com fallback ao default — nunca 500) e paginação de 10 preservando o filtro entre
+  páginas. A fila é deliberadamente uma lista de trabalho pendente, não um navegador de status: não
+  existe filtro para ver DEVOLVIDA/APROVADA/RASCUNHO na fila (decisão explícita desta sessão, que
+  restringe o filtro de status mais permissivo esboçado no plano mestre).
+- **Detalhe**: consultável em qualquer estado (empresa via FK própria, snapshot do preset, valor,
+  histórico completo, faixa "DOCUMENTO SEM VALOR FISCAL"); os botões Aprovar/Devolver só aparecem
+  quando o estado atual é `AGUARDANDO_REVISAO` — nos demais estados, mensagem controlada e nenhuma
+  ação.
+- **Aprovação e devolução**: releitura com `select_for_update()` dentro de `transaction.atomic()`,
+  chamando exclusivamente `services.approve`/`services.return_for_fix` (nenhuma view escreve
+  `status` ou cria `ReviewEvent` diretamente); `InvalidTransition`/`MissingReviewNote` capturadas →
+  mensagem + redirect, nunca 500, nunca evento parcial. Devolução exige motivo obrigatório
+  (`apps/service_requests/forms_review.py`, strip + não vazio). Ações repetidas (dupla aprovação,
+  devolução pós-aprovação e vice-versa) são rejeitadas de forma controlada, sem evento duplicado.
+- **CSRF real** nos dois endpoints com `Client(enforce_csrf_checks=True)`.
+- **Formatação monetária pt-BR compartilhada**: filtro de template `brl`
+  (`apps/service_requests/templatetags/service_request_extras.py`), sempre a partir de `Decimal`
+  (nunca `float`); aplicado nas telas do cliente já existentes (`client_home` não exibia valor;
+  `client_request_list`, `client_request_detail`, `client_request_create`, `client_request_fix`) e
+  nas novas telas do contador (fila e detalhe). Documentado em `docs/UI_CONTRACT.md`.
+- **Navegação**: "Fila de revisão" adicionada à nav do backoffice em `templates/base.html`, antes
+  de "Admin"; nav do cliente inalterada.
+- **Templates novos**: `templates/service_requests/{review_queue,review_detail}.html`, na direção
+  "Guichê fiscal sóbrio" (badge, faixa fiscal, histórico e formulário reaproveitados dos includes
+  existentes); `templates/includes/pagination.html` ganhou o parâmetro opcional `extra_query` para
+  preservar filtros ao paginar (compatível com o uso existente do cliente, que não o informa).
+- **Testes**: 188 testes locais aprovados (135 preexistentes + 53 novos: acesso ao backoffice em
+  toda rota do contador, fila com filtro e paginação, detalhe com snapshot/histórico/ausência de
+  ações fora de `AGUARDANDO_REVISAO`, aprovação e devolução válidas e repetidas, estado obsoleto
+  cruzado, CSRF real nos dois endpoints, filtro do formatter `brl` e uso nas telas do cliente e do
+  contador). `check`, `makemigrations --check` (sem mudanças), `migrate` e `pip check` ok.
+- **Validação Chrome DevTools MCP concluída** (desktop e 375px): login do contador superusuário,
+  nav com "Fila de revisão" e "Admin", fila filtrada por empresa, detalhe com faixa/snapshot/
+  histórico e valor em pt-BR, devolução sem motivo (erro controlado, sem mudança de estado) e com
+  motivo (DEVOLVIDA, `review_note`, evento com ator e motivo, saída da fila), aprovação (APROVADA,
+  evento com ator, saída da fila), repetição da aprovação via requisição direta (sem 500, sem
+  evento duplicado), GET no endpoint de aprovar (405, estado inalterado), CLIENT e ACCOUNTANT não
+  superusuário bloqueados na fila (403, sem link de nav), foco de teclado visível, layout em lista
+  empilhada a 375px — sem erros de console nem falha de rede.
+- **Nenhuma migração nova; nenhuma dependência nova; Admin intocado.**
+- **Próximo passo:** Pacote D — fluxo cruzado completo, revisão de acessibilidade/responsividade e
+  consolidação final da documentação.
+
 ## Validação estrutural da DPS
 
 - Resultado: NÃO VALIDADA contra o DPS_v1.01.xsd

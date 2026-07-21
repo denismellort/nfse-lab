@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load service_request_extras %}
+
+{% block title %}Solicitação #{{ emission_request.pk }} — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card wide">
+  {% include "includes/fiscal_disclaimer.html" %}
+
+  <h1>Solicitação <span class="data">#{{ emission_request.pk }}</span></h1>
+  <p>{% include "includes/status_badge.html" with status=emission_request.status label=emission_request.get_status_display %}</p>
+
+  {% if emission_request.review_note %}
+    <div class="form-errors" role="alert">
+      <strong>Motivo da devolução:</strong> {{ emission_request.review_note }}
+    </div>
+  {% endif %}
+
+  <dl>
+    <dt>Empresa</dt><dd>{{ emission_request.company.name }}</dd>
+    <dt>Preset</dt>
+    <dd>
+      {{ emission_request.preset_name }}
+      {% if emission_request.preset.name != emission_request.preset_name %}
+        <span class="hint">(nome atual do preset: {{ emission_request.preset.name }})</span>
+      {% endif %}
+    </dd>
+    <dt>Descrição do serviço</dt><dd>{{ emission_request.service_description }}</dd>
+    <dt>Tomador</dt><dd>{{ emission_request.tomador }}</dd>
+    <dt>Valor</dt><dd class="data">{{ emission_request.valor|brl }}</dd>
+    <dt>Competência</dt><dd class="data">{{ emission_request.competencia|date:"d/m/Y" }}</dd>
+    {% if emission_request.complemento %}
+      <dt>Complemento</dt><dd>{{ emission_request.complemento }}</dd>
+    {% endif %}
+    <dt>Permite editar valor</dt><dd>{{ emission_request.allow_edit_valor_snapshot|yesno:"Sim,Não" }}</dd>
+    <dt>Permite editar complemento</dt><dd>{{ emission_request.allow_edit_complemento_snapshot|yesno:"Sim,Não" }}</dd>
+    <dt>Criado por</dt><dd>{{ emission_request.created_by }}</dd>
+    <dt>Criado em</dt><dd class="data">{{ emission_request.created_at|date:"d/m/Y H:i" }}</dd>
+    <dt>Atualizado em</dt><dd class="data">{{ emission_request.updated_at|date:"d/m/Y H:i" }}</dd>
+  </dl>
+
+  {% if can_review %}
+    <div class="review-actions">
+      <form method="post" action="{% url 'review_approve' emission_request.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary">Aprovar</button>
+      </form>
+
+      <form method="post" action="{% url 'review_return' emission_request.pk %}" class="return-form">
+        {% csrf_token %}
+        {% if return_form.non_field_errors %}
+          <div class="form-errors" role="alert">{{ return_form.non_field_errors }}</div>
+        {% endif %}
+        {% include "includes/form_field.html" with field=return_form.motivo %}
+        <button type="submit" class="btn-danger">Devolver para correção</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="notice">Esta solicitação não está mais aguardando revisão: nenhuma ação está disponível.</p>
+  {% endif %}
+
+  <h2>Histórico</h2>
+  {% include "includes/history.html" %}
+</section>
+{% endblock %}

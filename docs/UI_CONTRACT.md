@@ -25,7 +25,13 @@ Cartões: raio de 4px.
   `.data`, fonte monoespaçada `Consolas`/"Cascadia Mono" (`--font-data`).
   Nunca usar monospace em parágrafos ou labels.
 - Dinheiro é sempre `Decimal` formatado em pt-BR na camada de apresentação;
-  nenhum arredondamento de exibição decide regra de negócio.
+  nenhum arredondamento de exibição decide regra de negócio. O formatter
+  compartilhado é o filtro de template `brl`
+  (`apps.service_requests.templatetags.service_request_extras`): recebe um
+  `Decimal` (nunca converte para `float`), sempre exibe duas casas decimais,
+  ponto de milhar, vírgula de centavos e prefixo `R$` (ex.: `Decimal("1234.56")`
+  → `R$ 1.234,56`); valor ausente ou não numérico retorna `—`. Usado em todas
+  as telas do cliente e do contador que exibem valor.
 
 ## Componentes
 

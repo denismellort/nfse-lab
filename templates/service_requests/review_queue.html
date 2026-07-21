@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load service_request_extras %}
+
+{% block title %}Fila de revisão — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card wide">
+  <h1>Fila de revisão</h1>
+  <p class="hint">Solicitações aguardando revisão, da mais antiga para a mais nova.</p>
+
+  <form method="get" class="filter-form">
+    <div class="field">
+      <label for="id_empresa">Empresa</label>
+      <select name="empresa" id="id_empresa">
+        <option value="">Todas as empresas</option>
+        {% for company in companies %}
+          <option value="{{ company.pk }}" {% if selected_empresa == company.pk|stringformat:"s" %}selected{% endif %}>{{ company.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filtrar</button>
+    <a class="btn-secondary" href="{% url 'review_queue' %}">Limpar filtros</a>
+  </form>
+
+  {% if requests %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Empresa</th>
+            <th>Preset</th>
+            <th>Tomador</th>
+            <th>Valor</th>
+            <th>Competência</th>
+            <th>Status</th>
+            <th>Atualizado em</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emission_request in requests %}
+          <tr>
+            <td data-label="Nº">
+              <a class="data" href="{% url 'review_detail' emission_request.pk %}">#{{ emission_request.pk }}</a>
+            </td>
+            <td data-label="Empresa">{{ emission_request.company.name }}</td>
+            <td data-label="Preset">{{ emission_request.preset_name }}</td>
+            <td data-label="Tomador">{{ emission_request.tomador }}</td>
+            <td data-label="Valor" class="data">{{ emission_request.valor|brl }}</td>
+            <td data-label="Competência" class="data">{{ emission_request.competencia|date:"d/m/Y" }}</td>
+            <td data-label="Status">
+              {% include "includes/status_badge.html" with status=emission_request.status label=emission_request.get_status_display %}
+            </td>
+            <td data-label="Atualizado em"><span class="data">{{ emission_request.updated_at|date:"d/m/Y H:i" }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  {% else %}
+    <p class="empty-state">Nenhuma solicitação aguardando revisão.</p>
+  {% endif %}
+</section>
+{% endblock %}
