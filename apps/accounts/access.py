@@ -18,12 +18,14 @@ from apps.accounts.models import User
 
 
 def can_access_backoffice(user) -> bool:
-    """Fonte única de verdade do acesso ao backoffice (Admin).
+    """Fonte única de verdade do acesso ao backoffice.
 
     Política do MVP: **somente superusuários ACCOUNTANT** operam o backoffice.
     Permissões granulares para funcionários não superusuários ficam para uma
-    etapa posterior. Usada pelo gate do ``AccountantAdminSite`` e pelo
-    roteamento de login/raiz, evitando duplicar a regra.
+    etapa posterior. Protege três pontos, sem duplicar a regra em nenhum
+    deles: o gate do ``AccountantAdminSite`` (Django Admin), o
+    ``BackofficeRequiredMixin`` (interface própria de revisão do contador,
+    fora do Admin) e o roteamento de login/raiz por papel.
     """
     return bool(
         user.is_active

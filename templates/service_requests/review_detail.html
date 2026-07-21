@@ -19,12 +19,7 @@
   <dl>
     <dt>Empresa</dt><dd>{{ emission_request.company.name }}</dd>
     <dt>Preset</dt>
-    <dd>
-      {{ emission_request.preset_name }}
-      {% if emission_request.preset.name != emission_request.preset_name %}
-        <span class="hint">(nome atual do preset: {{ emission_request.preset.name }})</span>
-      {% endif %}
-    </dd>
+    <dd>{{ emission_request.preset_name }}</dd>
     <dt>Descrição do serviço</dt><dd>{{ emission_request.service_description }}</dd>
     <dt>Tomador</dt><dd>{{ emission_request.tomador }}</dd>
     <dt>Valor</dt><dd class="data">{{ emission_request.valor|brl }}</dd>

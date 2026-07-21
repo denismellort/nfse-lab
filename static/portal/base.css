@@ -291,7 +291,10 @@ table.data-table th { font-weight: 600; color: var(--muted); }
 @media (max-width: 480px) {
   .card { padding: 1rem; }
   .site-header { flex-direction: column; align-items: flex-start; }
-  .site-nav { order: 3; width: 100%; }
+  /* Sem "order" aqui: a ordem visual do nav precisa acompanhar a ordem do
+     DOM (brand -> nav -> sessão), senão o foco por teclado "salta" fora da
+     ordem visual em telas pequenas. */
+  .site-nav { width: 100%; }
 
   table.data-table thead { display: none; }
   table.data-table, table.data-table tbody, table.data-table tr, table.data-table td {

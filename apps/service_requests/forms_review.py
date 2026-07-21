@@ -12,6 +12,7 @@ class ReturnForFixForm(forms.Form):
 
     motivo = forms.CharField(
         label="Motivo da devolução",
+        max_length=2000,
         widget=forms.Textarea(attrs={"rows": 4}),
     )
 

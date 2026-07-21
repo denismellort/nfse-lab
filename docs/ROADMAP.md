@@ -41,18 +41,22 @@ Concluído:
 - fundação Django (modelos, máquina de estados, serviços);
 - autenticação e controle de acesso (login/logout, redirecionamento por papel;
   backoffice temporariamente restrito a superusuários ACCOUNTANT);
-- backoffice inicial do contador (via Django Admin).
-
-Próximo:
-
+- backoffice inicial do contador (via Django Admin);
 - solicitação criada pelo cliente (escolher preset, preencher campos
-  permitidos, criar e enviar).
+  permitidos, criar e enviar), com histórico e correção de solicitação
+  devolvida;
+- revisão, aprovação e devolução pelo contador (fila, detalhe, motivo
+  obrigatório na devolução), fora do Django Admin;
+- fluxo cruzado completo (enviar → devolver → corrigir e reenviar → aprovar)
+  validado por teste automatizado e por navegador (desktop e 375px);
+- prévia de solicitação claramente marcada como sem valor fiscal.
 
-Posterior, ainda dentro deste MVP:
+Próximo, ainda dentro deste MVP:
 
-- revisão, aprovação e devolução pelo contador;
-- histórico visual das solicitações;
-- prévia claramente marcada como sem valor fiscal.
+- revisão final independente da implementação, com eventuais correções
+  pontuais, antes de integrar à branch principal.
+
+A integração fiscal (Etapas 3 e 4 abaixo) permanece fora deste marco.
 
 ## Etapa 2 — Persistência e conveniência
 

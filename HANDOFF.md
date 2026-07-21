@@ -169,6 +169,83 @@ Branch: `feat/mvp-request-review-flow`.
 - **Próximo passo:** Pacote D — fluxo cruzado completo, revisão de acessibilidade/responsividade e
   consolidação final da documentação.
 
+## Pacote D — integração, fluxo completo e fechamento (Subetapas 3 e 4, concluídas)
+
+Branch: `feat/mvp-request-review-flow`.
+
+**Subetapas 3 e 4 do MVP concluídas.** Resumo combinado dos Pacotes A–D:
+
+- **Pacote A** — fundação visual compartilhada ("Guichê fiscal sóbrio"): tokens, componentes
+  (badge, faixa fiscal, histórico, campo de formulário, paginação), nav por papel via context
+  processor, `docs/UI_CONTRACT.md`.
+- **Pacote B** — jornada completa do cliente: escolher preset ativo de empresa ativa, criar e
+  enviar (`create_and_submit`, atômico), listar, detalhar, corrigir e reenviar solicitação
+  DEVOLVIDA (`update_and_resubmit`, atômico, usando as flags **snapshot**). `EmissionRequest`
+  ganhou FK própria e estável `company` e snapshot completo do preset (`preset_name`,
+  `service_description`, `allow_edit_valor_snapshot`, `allow_edit_complemento_snapshot`),
+  gravados exclusivamente pelo servidor na criação — migração única `0002`.
+- **Pacote C** — jornada completa do contador, fora do Django Admin: fila (`AGUARDANDO_REVISAO`,
+  mais antiga primeiro, filtro por empresa), detalhe, aprovar/devolver (POST + CSRF,
+  `select_for_update`, motivo obrigatório na devolução), protegidos por
+  `BackofficeRequiredMixin`.
+- **Pacote D (esta entrega)** — fechamento:
+  - **Teste E2E do fluxo cruzado** (`apps/service_requests/tests_end_to_end.py`,
+    `CrossFlowEndToEndTests`): usa exclusivamente rotas reais do Django test client — login/logout
+    por POST, criação, devolução, correção/reenvio e aprovação. Confirma a sequência final exata
+    de eventos **SUBMITTED → RETURNED → SUBMITTED → APPROVED**, atores corretos em cada evento,
+    `review_note` limpo após o reenvio com o motivo anterior preservado no evento RETURNED,
+    `company`/`preset`/snapshot inalterados do início ao fim, GET não altera estado nos endpoints
+    de ação, e repetição da aprovação tratada de forma controlada sem quinto evento.
+  - **Adendo 1 — limite do motivo da devolução:** `ReturnForFixForm.motivo` ganhou
+    `max_length=2000` (sem migração; o modelo não impõe limite). O textarea renderiza
+    `maxlength="2000"` automaticamente (comportamento padrão do `CharField` do Django). Seis
+    testes novos em `tests_review_views.py` (`ReturnMotivoLengthTests`): 2000 caracteres válido,
+    2001 rejeitado, rejeição não altera status/`review_note`/não cria `ReviewEvent`, textarea
+    comunica o limite.
+  - **Adendo 2 — detalhe do contador só por snapshot:** `review_detail.html` deixou de exibir o
+    "nome atual do preset" quando divergia do snapshot; `ReviewDetailView.get_queryset` removeu o
+    `select_related("preset")`, que ficou sem uso. Teste novo
+    (`test_detail_shows_only_preset_snapshot_not_current_preset`) prova que, após editar
+    nome/descrição do preset, o detalhe continua mostrando exclusivamente os valores gravados na
+    criação da solicitação.
+  - **Adendo 3 — documentação de navegação e backoffice:** `docs/UI_CONTRACT.md` corrigido para
+    descrever a navegação real (cliente: Início + Minhas solicitações; backoffice: Fila de
+    revisão + Admin) em vez do estado do Pacote A; docstring de
+    `apps.accounts.access.can_access_backoffice` atualizada para registrar que a função protege
+    três pontos (Django Admin, interface própria de revisão do contador, roteamento por papel),
+    sem alterar a lógica.
+  - **Correção de acessibilidade encontrada na auditoria:** `static/portal/base.css` tinha
+    `.site-nav { order: 3; }` no `@media (max-width: 480px)`, que reordenava visualmente a nav
+    para depois da sessão/logout sem mover a ordem do DOM — o foco por teclado "pulava" fora da
+    ordem visual em telas pequenas. Removido o `order`; a nav volta a acompanhar a ordem natural
+    do DOM (brand → nav → sessão), validado por teclado no Chrome em 375px.
+  - **Revisão de regressão cruzada:** login/logout, isolamento por empresa, adulteração de POST,
+    CSRF, 403/404/405, formatter `brl`, faixa fiscal e badges revisados sem necessidade de
+    correção adicional (188 testes preexistentes + os desta subetapa continuam verdes).
+- **Testes:** 196 testes locais aprovados (188 preexistentes + 6 do Adendo 1 + 1 do Adendo 2 + 1
+  E2E cruzado). `check`, `makemigrations --check` (sem mudanças), `migrate` e `pip check` ok.
+- **Validação Chrome DevTools MCP concluída** (desktop e 375px), fluxo cruzado sequencial com
+  dados fictícios (`example.invalid`, CNPJ zerado): CLIENT cria e envia (erro de valor zero
+  exibido, sucesso confirmado, AGUARDANDO_REVISAO, faixa fiscal, evento SUBMITTED) → logout por
+  POST → ACCOUNTANT localiza na fila, filtra por empresa, GET nos endpoints de ação confirmado
+  como 405 sem alterar estado, devolve sem motivo (erro controlado) e com motivo (DEVOLVIDA,
+  `review_note`, evento RETURNED com ator e motivo, saída da fila) → logout por POST → CLIENT vê
+  o motivo, corrige o valor permitido pelo snapshot e reenvia (AGUARDANDO_REVISAO,
+  `review_note` limpo, motivo preservado no histórico, terceiro evento SUBMITTED) → logout por
+  POST → ACCOUNTANT aprova (APROVADA, quarto evento APPROVED, sem botões de ação, fora da fila;
+  repetição da aprovação por requisição direta tratada sem 500 e sem quinto evento) → logout por
+  POST → CLIENT confere o histórico final com os quatro eventos e a faixa fiscal. Em 375px:
+  tabelas convertidas em cartões com `data-label`, sem rolagem horizontal; ordem de foco por
+  teclado corrigida acompanha a ordem visual (brand → nav → sessão/Sair); foco branco no header e
+  verde no conteúdo confirmados; botões "Aprovar"/"Devolver para correção" distinguíveis pelo
+  texto; textarea do motivo sem overflow. Console e rede sem erros; estáticos 200/304; `runserver`
+  encerrado e porta 8000 liberada ao final; nenhum artefato (`db.sqlite3`, screenshot, log)
+  staged.
+- **Nenhuma integração fiscal foi tocada.**
+- **Próximo passo:** revisão final independente com Fable 5 (contexto fresco) sobre o commit
+  desta entrega; correções pontuais pelo Sonnet se a revisão apontar algo; só depois PR e merge
+  para `main`.
+
 ## Validação estrutural da DPS
 
 - Resultado: NÃO VALIDADA contra o DPS_v1.01.xsd

@@ -37,10 +37,11 @@ Cartões: raio de 4px.
 
 - **Navegação** (`.site-header`, `.site-nav`): definida por papel via
   `apps.accounts.context_processors.portal_navigation`, que reexpõe
-  `apps.accounts.access.can_access_backoffice` sem duplicar a regra. Neste
-  pacote existem apenas: cliente → "Início" (`client_home`); backoffice
-  autorizado → "Admin" (`admin:index`); anônimo → sem navegação interna.
-  Novos itens só entram quando a rota correspondente existir.
+  `apps.accounts.access.can_access_backoffice` sem duplicar a regra. Estado
+  atual: cliente → "Início" (`client_home`) e "Minhas solicitações"
+  (`client_request_list`); backoffice autorizado → "Fila de revisão"
+  (`review_queue`) e "Admin" (`admin:index`); anônimo → sem navegação
+  interna. Novos itens só entram quando a rota correspondente existir.
 - **Badge de status** (`templates/includes/status_badge.html`): recebe
   `status` (código) e `label` (texto). Borda simples de 1px, alto contraste,
   **sempre com rótulo textual** — nunca só cor. Estados: `RASCUNHO` (cinza),

@@ -83,7 +83,7 @@ class ReviewDetailView(BackofficeRequiredMixin, DetailView):
 
     def get_queryset(self):
         return EmissionRequest.objects.select_related(
-            "company", "preset"
+            "company"
         ).prefetch_related("events__actor")
 
     def get_context_data(self, **kwargs):

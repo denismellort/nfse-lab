@@ -21,24 +21,39 @@ configurados pelo contador, alterando apenas dados como:
 - Stack: Django 5.2.16 e SQLite local.
 - Fundação do MVP concluída (modelos, máquina de estados de domínio, serviços).
 - Login e logout por sessão concluídos, com redirecionamento por papel.
-- Página inicial do cliente concluída.
-- Backoffice do contador concluído (via Django Admin).
-- Backoffice temporariamente restrito a superusuários com papel de contador
-  (ACCOUNTANT); permissões granulares para outros funcionários ficam para
-  depois.
-- 72 testes locais aprovados.
-- Nenhuma integração fiscal implementada.
+- Backoffice do contador concluído (via Django Admin), restrito a
+  superusuários com papel de contador (ACCOUNTANT); permissões granulares
+  para outros funcionários ficam para depois.
+- Jornada completa do cliente (server-rendered, fora do Django Admin): entra
+  no portal, escolhe um preset ativo da própria empresa, preenche somente os
+  campos liberados, cria e envia a solicitação, acompanha lista e detalhe, e
+  corrige e reenvia uma solicitação devolvida.
+- Jornada completa do contador (também fora do Django Admin): fila de
+  solicitações aguardando revisão (com filtro por empresa), detalhe com
+  histórico, aprovação e devolução com motivo obrigatório.
+- Fluxo cruzado (cliente envia → contador devolve → cliente corrige e reenvia
+  → contador aprova) validado por teste automatizado ponta a ponta e por
+  navegador, em desktop e em telas pequenas (375px).
+- Toda prévia de solicitação exibe a faixa **"DOCUMENTO SEM VALOR FISCAL"**:
+  não há emissão oficial, certificado digital ou integração com o Sistema
+  Nacional nesta fase.
+- 196 testes locais aprovados.
 
 Base de pesquisa fiscal preservada (não direciona o MVP): emissão manual em
 Produção Restrita, XSDs e manual oficiais em `intel/`, certificado A1 pendente.
 
+## Como executar os testes
+
+```
+.venv\Scripts\python.exe manage.py test
+```
+
 ## Próximo marco
 
-Implementar a jornada de solicitação do cliente: escolher um preset, preencher
-apenas os campos permitidos e criar e enviar uma solicitação de emissão.
-
-A revisão do contador (aprovar ou devolver) é uma subetapa posterior deste
-mesmo MVP.
+Revisão final independente da branch de implementação, seguida de correções
+pontuais se necessário e, só então, integração à branch principal. A
+integração fiscal (DPS, XSD, certificado, API oficial) permanece pesquisa
+preservada e não está agendada para este marco.
 
 ## Leitura obrigatória
 

@@ -319,6 +319,25 @@ class ReviewDetailTests(TestCase):
         self.assertFalse(response.context["can_review"])
         self.assertNotContains(response, ">Aprovar<")
 
+    def test_detail_shows_only_preset_snapshot_not_current_preset(self):
+        preset = make_preset(
+            self.company,
+            name="Nome original",
+            service_description="Descrição original",
+        )
+        emission_request = make_reviewable_request(self.company, preset=preset)
+        preset.name = "Nome alterado depois"
+        preset.service_description = "Descrição alterada depois"
+        preset.save(update_fields=["name", "service_description"])
+
+        response = self.client.get(
+            reverse("review_detail", kwargs={"pk": emission_request.pk})
+        )
+        self.assertContains(response, "Nome original")
+        self.assertContains(response, "Descrição original")
+        self.assertNotContains(response, "Nome alterado depois")
+        self.assertNotContains(response, "Descrição alterada depois")
+
 
 class ReviewApproveTests(TestCase):
     def setUp(self):
@@ -516,6 +535,68 @@ class ReviewReturnTests(TestCase):
         draft.refresh_from_db()
         self.assertEqual(draft.status, Status.RASCUNHO)
         self.assertEqual(ReviewEvent.objects.filter(request=draft).count(), 0)
+
+
+class ReturnMotivoLengthTests(TestCase):
+    """``ReturnForFixForm.motivo`` aceita até 2000 caracteres."""
+
+    def setUp(self):
+        self.company = make_company()
+        self.accountant = make_accountant()
+        self.client.force_login(self.accountant)
+
+    def _return(self, emission_request, motivo):
+        return self.client.post(
+            reverse("review_return", kwargs={"pk": emission_request.pk}),
+            {"motivo": motivo},
+        )
+
+    def test_motivo_with_exactly_2000_chars_is_valid(self):
+        emission_request = make_reviewable_request(self.company)
+        motivo = "a" * 2000
+        response = self._return(emission_request, motivo)
+        self.assertRedirects(
+            response,
+            reverse("review_detail", kwargs={"pk": emission_request.pk}),
+        )
+        emission_request.refresh_from_db()
+        self.assertEqual(emission_request.status, Status.DEVOLVIDA)
+        self.assertEqual(emission_request.review_note, motivo)
+
+    def test_motivo_with_2001_chars_is_rejected(self):
+        emission_request = make_reviewable_request(self.company)
+        motivo = "a" * 2001
+        response = self._return(emission_request, motivo)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["return_form"].errors)
+
+    def test_rejection_does_not_alter_status(self):
+        emission_request = make_reviewable_request(self.company)
+        self._return(emission_request, "a" * 2001)
+        emission_request.refresh_from_db()
+        self.assertEqual(emission_request.status, Status.AGUARDANDO_REVISAO)
+
+    def test_rejection_does_not_alter_review_note(self):
+        emission_request = make_reviewable_request(self.company)
+        self._return(emission_request, "a" * 2001)
+        emission_request.refresh_from_db()
+        self.assertEqual(emission_request.review_note, "")
+
+    def test_rejection_creates_no_review_event(self):
+        emission_request = make_reviewable_request(self.company)
+        events_before = ReviewEvent.objects.filter(request=emission_request).count()
+        self._return(emission_request, "a" * 2001)
+        self.assertEqual(
+            ReviewEvent.objects.filter(request=emission_request).count(),
+            events_before,
+        )
+
+    def test_textarea_renders_maxlength(self):
+        emission_request = make_reviewable_request(self.company)
+        response = self.client.get(
+            reverse("review_detail", kwargs={"pk": emission_request.pk})
+        )
+        self.assertContains(response, 'maxlength="2000"')
 
 
 class StaleStateTests(TestCase):
