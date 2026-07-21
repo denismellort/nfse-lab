@@ -15,3 +15,6 @@ intel/official/raw/
 intel/samples/har/
 intel/samples/xml/
 intel/samples/pdf/
+
+# Arquivos privados locais
+private/

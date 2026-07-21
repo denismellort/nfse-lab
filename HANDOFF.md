@@ -57,3 +57,10 @@ Dados pessoais usados no inventário e em referências ao XML de homologação
 foram substituídos por exemplos fictícios em todo o histórico Git.
 
 Os arquivos reais permanecem somente nas pastas locais ignoradas.
+
+## Arquivo histórico da conversa
+
+- O export completo da conversa foi armazenado localmente em private/chat-exports/.
+- A pasta private/ está ignorada pelo Git.
+- Hash, finalidade e política de uso foram registrados em docs/history/CONVERSATION_ARCHIVE.md.
+- Agentes devem usar os documentos canônicos e não carregar o export integral por padrão.
