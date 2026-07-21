@@ -1,0 +1,17 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Documentos oficiais originais: permanecem locais
+intel/official/raw/
+
+# Contêm cookies, CPF, telefone e outros dados pessoais
+intel/samples/har/
+intel/samples/xml/
+intel/samples/pdf/
