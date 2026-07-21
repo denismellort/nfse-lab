@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Conta sem empresa — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Olá, {{ user.get_username }}</h1>
+  <p class="notice">
+    Sua conta ainda não está vinculada a nenhuma empresa.
+  </p>
+  <p class="hint">
+    Entre em contato com o seu contador para concluir o vínculo. Assim que ele
+    for feito, sua empresa aparecerá aqui.
+  </p>
+</section>
+{% endblock %}

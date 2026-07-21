@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from apps.companies.forms import ClientProfileAdminForm
 from apps.companies.models import ClientProfile, Company
 
 
@@ -12,5 +13,7 @@ class CompanyAdmin(admin.ModelAdmin):
 
 @admin.register(ClientProfile)
 class ClientProfileAdmin(admin.ModelAdmin):
+    form = ClientProfileAdminForm
     list_display = ("user", "company")
     search_fields = ("user__username", "company__name")
+    autocomplete_fields = ("user", "company")

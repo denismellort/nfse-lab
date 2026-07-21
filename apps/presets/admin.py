@@ -8,3 +8,13 @@ class PresetAdmin(admin.ModelAdmin):
     list_display = ("name", "company", "active", "default_valor")
     list_filter = ("active", "company")
     search_fields = ("name", "company__name")
+    autocomplete_fields = ("company",)
+    fieldsets = (
+        (None, {"fields": ("company", "name", "service_description")}),
+        ("Valor", {"fields": ("default_valor",)}),
+        (
+            "Campos editáveis pelo cliente",
+            {"fields": ("allow_edit_valor", "allow_edit_complemento")},
+        ),
+        ("Situação", {"fields": ("active",)}),
+    )

@@ -1,0 +1,35 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Portal NFS-e{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'portal/base.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'root' %}">Portal NFS-e</a>
+    {% if user.is_authenticated %}
+      <div class="session">
+        <span class="who">{{ user.get_username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+          {% csrf_token %}
+          <button type="submit">Sair</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+
+  {% if messages %}
+    <ul class="messages" role="status">
+      {% for message in messages %}
+        <li class="message {{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

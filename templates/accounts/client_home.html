@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Início — Portal NFS-e{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Olá, {{ user.get_username }}</h1>
+  <p>Você está vinculado à empresa:</p>
+  <p class="company-name">{{ company.name }}</p>
+  {% if company.cnpj %}<p class="company-cnpj">CNPJ: {{ company.cnpj }}</p>{% endif %}
+  <p class="hint">Em breve você poderá criar solicitações de emissão por aqui.</p>
+</section>
+{% endblock %}

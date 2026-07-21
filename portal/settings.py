@@ -20,7 +20,8 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    # Admin do portal: site restrito a contadores (ver portal/apps.py).
+    "portal.apps.PortalAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -87,10 +88,14 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# CSS do portal fica em static/ na raiz do projeto (não é um app).
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Redirecionamentos de autenticação (telas custom virão em etapas seguintes).
+# Redirecionamentos de autenticação. Valores neutros: o destino normal após o
+# login é definido por papel em RoleBasedLoginView.get_default_redirect_url().
+# LOGIN_REDIRECT_URL = "root" é apenas o fallback (a raiz re-roteia por papel).
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "/"
-LOGOUT_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL = "root"
+LOGOUT_REDIRECT_URL = "login"
