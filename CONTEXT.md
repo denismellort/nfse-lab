@@ -29,7 +29,10 @@ Implementação do MVP (sem integração fiscal):
 - Política atual do backoffice: acesso somente para superusuário com papel de
   contador (ACCOUNTANT); a mesma regra protege o Admin e a interface própria
   de revisão do contador.
-- 198 testes locais aprovados.
+- Ambiente local de demonstração reproduzível via `manage.py setup_demo`
+  (idempotente; `--reset --yes` seletivo, `--reset-all --yes` com backup);
+  dados fictícios, contas conhecidas e roteiro manual em `docs/LOCAL_DEMO.md`.
+- 228 testes locais aprovados.
 - Nenhuma integração fiscal implementada; qualquer prévia de solicitação é
   identificada como "DOCUMENTO SEM VALOR FISCAL".
 - Limitações atuais: sem permissões granulares para funcionários contadores

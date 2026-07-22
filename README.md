@@ -42,6 +42,26 @@ configurados pelo contador, alterando apenas dados como:
 Base de pesquisa fiscal preservada (não direciona o MVP): emissão manual em
 Produção Restrita, XSDs e manual oficiais em `intel/`, certificado A1 pendente.
 
+## Início rápido local (demonstração)
+
+Para explorar o MVP no navegador com dados fictícios prontos, a partir de um
+terminal novo na raiz do repositório:
+
+```
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py setup_demo --reset --yes
+.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
+
+Deixe o terminal do `runserver` aberto e abra `http://127.0.0.1:8000/`. O
+comando `setup_demo` imprime as contas, a senha de demonstração e as URLs
+úteis. O passo a passo completo, o roteiro de teste manual e a solução de
+problemas estão em [`docs/LOCAL_DEMO.md`](docs/LOCAL_DEMO.md).
+
+> Ambiente **local e fictício**: sem integração fiscal, toda prévia é
+> “DOCUMENTO SEM VALOR FISCAL”; as senhas são de demonstração e não devem ser
+> reutilizadas.
+
 ## Como executar os testes
 
 ```

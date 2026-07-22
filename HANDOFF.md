@@ -1,3 +1,48 @@
+## Ambiente local de demonstração (setup_demo) — concluído
+
+Branch: `feat/mvp-request-review-flow`. Sexto commit sobre `main` (proposto:
+`feat: add reproducible local demo environment`). **Sem migração, sem campo
+novo, sem dependência nova, sem alteração de domínio/serviços/integração
+fiscal.**
+
+- **Comando novo** `apps/service_requests/management/commands/setup_demo.py` +
+  catálogo declarativo `_demo_catalog.py` (só dados). Cria um ambiente local
+  determinístico: 3 empresas (Aurora/Horizonte ativas, Estação inativa), 6
+  presets (inclui um inativo), 6 contas de demonstração e **18 solicitações** (3
+  AGUARDANDO_REVISAO, 5 DEVOLVIDAS, 10 APROVADAS; 12 na Aurora para exercitar a
+  paginação do cliente; 2 históricas na empresa inativa). Todas as solicitações
+  nascem pelos **serviços de domínio** (`create_and_submit`/`return_for_fix`/
+  `update_and_resubmit`/`approve`), com histórico e atores coerentes.
+- **Contas** (senha default `senha-demo-nfse`, sobrescrevível por
+  `--password`/`NFSE_DEMO_PASSWORD`): `contador.demo` (superusuário ACCOUNTANT),
+  `assistente.demo` (ACCOUNTANT sem backoffice → 403 controlado), `cliente.aurora`,
+  `cliente.horizonte`, `cliente.estacao` (empresa inativa), `cliente.semempresa`
+  (sem `ClientProfile`). Nenhum superusuário CLIENT (o modelo proíbe).
+- **Modos:** `setup_demo` (idempotente, não destrutivo; senha das contas demo
+  redefinida em toda execução; solicitação alterada manualmente é reportada como
+  "modificada pelo uso manual", nunca revertida); `--reset --yes` (remoção
+  seletiva dos dados demo + resíduos legados conhecidos por igualdade exata,
+  impressos antes; preserva dados não-demo); `--reset-all --yes` (limpeza total
+  local com backup seguro via `sqlite3.Connection.backup`, só em DEBUG+SQLite e
+  caminho exatamente `BASE_DIR/db.sqlite3`). `--reset` e `--reset-all` são
+  mutuamente exclusivos; ambos exigem `--yes`.
+- **Idempotência por solicitação** via chave natural
+  `(company, preset, tomador, competencia)` — apagar um cenário e reexecutar
+  recria só ele; a empresa inativa é reativada temporariamente e restaurada a
+  `active=False` num bloco seguro.
+- **Segurança:** guardas DEBUG + SQLite; `db.sqlite3` e `db.sqlite3.bak*`
+  ignorados pelo Git; senha demo fictícia/pública/local, hasheada, nunca em texto
+  puro. Lista de legados consolidada por inventário somente leitura do banco.
+- **Arquivos:** novos `management/…/{__init__.py,setup_demo.py,_demo_catalog.py}`,
+  `apps/service_requests/tests_demo_command.py` (30 testes), `docs/LOCAL_DEMO.md`
+  (guia + roteiro manual + troubleshooting), `scripts/start_demo.ps1`
+  (orquestrador fino: `-Reset`/`-ResetAll`/`-Port`/`-Password`); alterados
+  `.gitignore`, `README.md` (Início rápido local), este `HANDOFF.md`.
+- **Testes:** 228 locais aprovados (198 preexistentes + 30 novos). `check`,
+  `makemigrations --check` (sem mudanças), `pip check` ok.
+- **Próximo passo:** validação manual em navegador (desktop e 375px) e, na
+  sequência, PR/merge para `main` — sem commit/push nesta sessão até revisão.
+
 ## Estado atual — Etapa 2 concluída (autenticação, acesso e backoffice)
 
 Branch: `feat/mvp-auth-admin`. Commits desta etapa: `3a19fdc` (autenticação, controle de acesso e

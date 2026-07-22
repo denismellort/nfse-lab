@@ -6,6 +6,8 @@ __pycache__/
 
 # Artefatos da aplicação Django (migrações NÃO entram aqui: são versionadas)
 db.sqlite3
+# Backups locais criados por `setup_demo --reset-all` (nunca versionados)
+db.sqlite3.bak*
 staticfiles/
 *.pfx
 *.p12
