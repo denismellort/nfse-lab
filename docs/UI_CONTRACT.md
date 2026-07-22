@@ -54,8 +54,11 @@ Cartões: raio de 4px.
   iterável de itens com `actor`, `action`, `timestamp` e `note` opcional.
 - **Campo de formulário** (`templates/includes/form_field.html`): recebe
   `field` (BoundField do Django); renderiza label, widget, help text e erros.
-  Valor bloqueado por preset é exibido como texto estático (`.field-static`),
-  nunca como input, mesmo que reaproveite o mesmo espaçamento visual.
+  Os erros individuais do campo ficam num contêiner único com
+  `role="alert"`, para serem anunciados por leitor de tela sem duplicar a
+  mensagem. Valor bloqueado por preset é exibido como texto estático
+  (`.field-static`), nunca como input, mesmo que reaproveite o mesmo
+  espaçamento visual.
 - **Paginação** (`templates/includes/pagination.html`): recebe `page_obj`.
 - **Tabelas e listas responsivas** (`table.data-table`, `.item-list`): abaixo
   de ~480px a tabela vira lista empilhada (`data-label` por célula).
@@ -69,7 +72,8 @@ Cartões: raio de 4px.
   ação).
 - Contraste AA nos badges e na faixa fiscal.
 - Mensagens de sistema mantêm `role="status"`; alertas de formulário mantêm
-  `role="alert"`.
+  `role="alert"` — tanto os erros de campo individuais quanto os
+  `non_field_errors`.
 - Nenhuma regra de negócio depende de JavaScript — a interface é
   server-rendered e funciona sem JS novo.
 

@@ -61,6 +61,12 @@ class ClientTemplatesUseFormatterTests(TestCase):
         )
         self.assertContains(response, "R$ 1.234,56")
 
+    def test_preset_choice_screen_shows_locked_value_formatted(self):
+        response = self.client.get(reverse("client_preset_choice"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "R$ 1.234,56")
+        self.assertNotContains(response, "R$ 1234,56")
+
     def test_detail_screen_shows_value_formatted(self):
         emission_request = services.create_and_submit(
             self.editable_preset,

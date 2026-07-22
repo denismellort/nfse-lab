@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load service_request_extras %}
 
 {% block title %}Nova solicitação — Portal NFS-e{% endblock %}
 
@@ -14,7 +15,7 @@
         <strong>{{ preset.name }}</strong>
         <p class="hint">{{ preset.service_description|truncatewords:20 }}</p>
         {% if not preset.allow_edit_valor %}
-          <p>Valor: <span class="data">R$ {{ preset.default_valor }}</span></p>
+          <p>Valor: <span class="data">{{ preset.default_valor|brl }}</span></p>
         {% endif %}
         <p><a class="btn-primary" href="{% url 'client_request_create' preset.pk %}">Selecionar</a></p>
       </li>

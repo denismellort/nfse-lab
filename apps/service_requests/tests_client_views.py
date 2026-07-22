@@ -218,6 +218,17 @@ class RequestCreationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(EmissionRequest.objects.exists())
 
+    def test_zero_valor_error_is_announced_as_accessible_alert(self):
+        response = self.client.post(
+            self._create_url(),
+            {"tomador": "Tomador", "competencia": "2026-07-01", "valor": "0"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors.get("valor"))
+        self.assertContains(response, 'role="alert"')
+        self.assertFalse(EmissionRequest.objects.exists())
+        self.assertFalse(ReviewEvent.objects.exists())
+
     def test_negative_valor_is_rejected(self):
         response = self.client.post(
             self._create_url(),

@@ -37,7 +37,7 @@ configurados pelo contador, alterando apenas dados como:
 - Toda prévia de solicitação exibe a faixa **"DOCUMENTO SEM VALOR FISCAL"**:
   não há emissão oficial, certificado digital ou integração com o Sistema
   Nacional nesta fase.
-- 196 testes locais aprovados.
+- 198 testes locais aprovados.
 
 Base de pesquisa fiscal preservada (não direciona o MVP): emissão manual em
 Produção Restrita, XSDs e manual oficiais em `intel/`, certificado A1 pendente.

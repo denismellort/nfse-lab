@@ -246,6 +246,43 @@ Branch: `feat/mvp-request-review-flow`.
   desta entrega; correções pontuais pelo Sonnet se a revisão apontar algo; só depois PR e merge
   para `main`.
 
+## Correções pós-revisão final
+
+Branch: `feat/mvp-request-review-flow`.
+
+- **LOW-1 corrigida:** a tela de escolha de preset
+  (`templates/service_requests/client_preset_choice.html`) exibia o valor
+  fixo com `R$ {{ preset.default_valor }}`, sem separador de milhar em
+  pt-BR. Corrigido para `{{ preset.default_valor|brl }}`, reaproveitando o
+  filtro compartilhado já usado nas demais telas. Teste de regressão em
+  `apps/service_requests/tests_formatting.py`
+  (`test_preset_choice_screen_shows_locked_value_formatted`), confirmando
+  `R$ 1.234,56` e a ausência de `R$ 1234,56`.
+- **LOW-2 corrigida:** os erros individuais de campo em
+  `templates/includes/form_field.html` passaram a ficar num contêiner único
+  com `role="alert"`, para serem anunciados por leitor de tela; label
+  `for`/`id`, help text e múltiplos erros por campo preservados; nenhum
+  JavaScript novo. `aria-describedby` não foi adicionado nesta correção —
+  o requisito vinculante era `role="alert"`, e uma tag/abstração nova só
+  para `aria-describedby` foi avaliada como fora do escopo mínimo desta
+  correção. Teste de regressão em
+  `apps/service_requests/tests_client_views.py`
+  (`test_zero_valor_error_is_announced_as_accessible_alert`): POST de valor
+  `"0"` retorna 200, mantém o erro em `form["valor"].errors`, o HTML contém
+  `role="alert"` e nenhuma `EmissionRequest`/`ReviewEvent` é criada.
+- **Testes:** 198 testes locais aprovados (196 preexistentes + 2 novos).
+  Validação Chrome DevTools MCP focalizada nos dois cenários, em desktop e
+  em emulação real de 375×720.
+- **Nenhuma migração; nenhuma dependência nova; `models.py`, `domain.py` e
+  `services.py` intocados.**
+- **LOW-3 — risco técnico aceito (não implementado nesta branch):**
+  `ReviewEvent.Meta.ordering` permanece `["created_at"]`. Um empate exato de
+  `created_at` não tem desempate por `pk`. Nenhuma falha foi observada no
+  fluxo atual, pois cada evento nasce numa requisição HTTP separada. A
+  alteração foi adiada para evitar uma migração isolada de `Meta` no
+  fechamento desta branch; deve ser reconsiderada junto de uma futura
+  mudança de schema em `service_requests`.
+
 ## Validação estrutural da DPS
 
 - Resultado: NÃO VALIDADA contra o DPS_v1.01.xsd
